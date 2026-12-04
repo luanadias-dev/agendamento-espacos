@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.1
+  Projeto: Agendamento de Espaços · Versão 1.2
 -->
 <html lang="pt-BR">
 <head>
@@ -36,8 +36,14 @@
   .btn.link { background: none; color: var(--azul); padding: 4px 6px; }
   .btn.link:hover { text-decoration: underline; background: none; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
-  input[type=text], input[type=password], select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
-  input:focus, select:focus { outline: 2px solid #bcd3f5; border-color: var(--azul); }
+  input[type=text], input[type=password], input[type=email], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; }
+  textarea { min-height: 140px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #bcd3f5; border-color: var(--azul); }
+  .chave-liga { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; margin: 0; cursor: pointer; }
+  .chave-liga input { width: 18px; height: 18px; }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.sim { background: var(--verde-claro); color: #166534; }
+  .pill.nao { background: var(--cinza-claro); color: var(--cinza); }
   .dica { font-size: 12px; color: var(--cinza); margin-top: 4px; }
   .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
   .msg.erro { background: var(--vermelho-claro); color: #9b2c2c; }
@@ -246,27 +252,33 @@
     </div>
 
     <form id="form-login" autocomplete="on">
-      <label for="login-usuario">Usuário</label>
-      <input type="text" id="login-usuario" placeholder="nome.sobrenome" autocomplete="username" autocapitalize="none" required>
-      <div class="dica">Primeiro nome + ponto + último sobrenome, sem acentos.</div>
-      <label for="login-senha">Senha (MASP)</label>
-      <input type="password" id="login-senha" inputmode="numeric" autocomplete="current-password" required>
+      <label for="login-usuario">E-mail</label>
+      <input type="text" id="login-usuario" placeholder="seu@email.com" autocomplete="username" inputmode="email" autocapitalize="none" required>
+      <div class="dica">Ainda não atualizou sua conta? Entre com o usuário antigo (nome.sobrenome) e o MASP.</div>
+      <label for="login-senha">Senha</label>
+      <input type="password" id="login-senha" autocomplete="current-password" required>
       <button class="btn" type="submit">Entrar</button>
+      <div style="text-align:center;margin-top:8px"><button type="button" class="btn link" id="btn-esqueci">Esqueci minha senha</button></div>
       <div id="login-msg"></div>
     </form>
 
     <form id="form-cadastro" class="oculto" autocomplete="off">
       <label for="cad-nome">Nome completo</label>
       <input type="text" id="cad-nome" maxlength="80" required>
-      <label for="cad-usuario">Usuário</label>
-      <input type="text" id="cad-usuario" placeholder="nome.sobrenome" autocapitalize="none" required>
-      <div class="dica">Ex.: Maria Aparecida da Silva → <b>maria.silva</b></div>
-      <label for="cad-masp">MASP (será sua senha)</label>
-      <input type="password" id="cad-masp" inputmode="numeric" required>
-      <label for="cad-masp2">Confirme o MASP</label>
-      <input type="password" id="cad-masp2" inputmode="numeric" required>
+      <div class="dica">Escreva como está no registro da secretaria da escola.</div>
+      <label for="cad-masp">MASP</label>
+      <input type="text" id="cad-masp" inputmode="numeric" maxlength="15" required>
+      <div class="dica">Serve só para confirmar que você é servidor(a) da escola. Não é a sua senha.</div>
+      <label for="cad-email">E-mail</label>
+      <input type="email" id="cad-email" maxlength="120" autocomplete="email" required>
+      <div class="dica">Use um e-mail que você acessa: ele serve para entrar e para recuperar a senha.</div>
+      <label for="cad-senha">Crie uma senha</label>
+      <input type="password" id="cad-senha" autocomplete="new-password" minlength="8" required>
+      <div class="dica">Pelo menos 8 caracteres.</div>
+      <label for="cad-senha2">Confirme a senha</label>
+      <input type="password" id="cad-senha2" autocomplete="new-password" minlength="8" required>
       <button class="btn" type="submit">Enviar cadastro</button>
-      <div class="dica" style="margin-top:10px">Seu acesso será liberado depois que o administrador aprovar o cadastro.</div>
+      <div class="dica" style="margin-top:10px">Vamos conferir seu MASP na lista da secretaria e enviar um link para confirmar seu e-mail.</div>
       <div id="cad-msg"></div>
     </form>
   </div>
@@ -291,6 +303,61 @@
     <h1>Acesso ainda não liberado</h1>
     <p class="sub" id="pendente-texto"></p>
     <button class="btn sec" id="btn-sair-pendente">Sair</button>
+  </div>
+</section>
+
+<!-- =================== CONFIRMAR E-MAIL =================== -->
+<section id="tela-verificar" class="tela-centro oculto">
+  <div class="cartao" style="text-align:center">
+    <svg class="marca centro" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="grad-email" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+        </linearGradient>
+      </defs>
+      <g class="flutua">
+        <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#grad-email)"/>
+        <path d="M10 20 L32 36 L54 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="50" cy="48" r="10" fill="#fff"/>
+        <path class="check" d="M45.5 48.3 l3.2 3.2 l6 -6.4" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <h1>Confirme seu e-mail</h1>
+    <p class="sub">Enviamos um link de confirmação para <b id="verificar-email"></b>. Abra o e-mail (confira também o spam), clique no link e depois volte aqui.</p>
+    <button class="btn" id="btn-ja-confirmei" style="width:100%">Já confirmei</button>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn sec" id="btn-reenviar" style="flex:1">Reenviar e-mail</button>
+      <button class="btn sec" id="btn-sair-verificar" style="flex:1">Sair</button>
+    </div>
+    <div id="verificar-msg"></div>
+  </div>
+</section>
+
+<!-- =================== ATUALIZAR CONTA ANTIGA =================== -->
+<section id="tela-migrar" class="tela-centro oculto">
+  <div class="cartao">
+    <h1>Atualize seu acesso</h1>
+    <p class="sub">Agora você entra com o seu <b>e-mail</b> e uma <b>senha criada por você</b>. O MASP deixa de ser a senha. É rápido e só precisa ser feito uma vez.</p>
+    <form id="form-migrar" autocomplete="off">
+      <div id="migrar-campo-masp" class="oculto">
+        <label for="mig-masp">Seu MASP</label>
+        <input type="text" id="mig-masp" inputmode="numeric" maxlength="15">
+        <div class="dica">Vamos conferir na lista da secretaria.</div>
+      </div>
+      <label for="mig-email">E-mail</label>
+      <input type="email" id="mig-email" maxlength="120" autocomplete="email" required>
+      <label for="mig-senha">Nova senha</label>
+      <input type="password" id="mig-senha" autocomplete="new-password" minlength="8" required>
+      <div class="dica">Pelo menos 8 caracteres.</div>
+      <label for="mig-senha2">Confirme a nova senha</label>
+      <input type="password" id="mig-senha2" autocomplete="new-password" minlength="8" required>
+      <button class="btn" type="submit">Atualizar acesso</button>
+      <div id="migrar-msg"></div>
+    </form>
+    <div id="migrar-feito" class="oculto" style="text-align:center">
+      <div class="msg ok" id="migrar-feito-texto" style="text-align:left"></div>
+      <button class="btn sec" id="btn-sair-migrar" style="margin-top:14px">Sair</button>
+    </div>
   </div>
 </section>
 
@@ -322,6 +389,7 @@
       <button data-aba="turmas" class="so-admin">Turmas</button>
       <button data-aba="professores" class="so-gestor">Professores <span id="cont-sem-turma" class="contador oculto" title="Professores sem turma vinculada"></span></button>
       <button data-aba="usuarios" class="so-admin">Usuários <span id="cont-pendentes" class="contador oculto"></span></button>
+      <button data-aba="lista" class="so-admin">Lista oficial</button>
     </nav>
   </header>
 
@@ -405,10 +473,37 @@
       <div class="painel">
         <h2>Todos os usuários</h2>
         <div class="tabela-wrap"><table>
-          <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th></tr></thead>
+          <thead><tr><th>Nome</th><th>E-mail / usuário</th><th>MASP</th><th>Perfil</th><th>Situação</th></tr></thead>
           <tbody id="tabela-usuarios"></tbody>
         </table></div>
-        <p class="dica" style="margin-top:12px"><b>Administrador:</b> faz tudo (espaços, usuários e reservas). <b>Supervisão:</b> reserva, edita e cancela qualquer reserva e vincula professores às turmas. <b>Professor(a):</b> reserva no mês corrente e cancela as próprias reservas.</p>
+        <p class="dica" style="margin-top:12px">Quem aparece só com o usuário antigo (nome.sobrenome) ainda não atualizou o acesso para e-mail e senha própria. Isso é pedido no próximo login.</p>
+        <p class="dica" style="margin-top:6px"><b>Administrador:</b> faz tudo (espaços, usuários e reservas). <b>Supervisão:</b> reserva, edita e cancela qualquer reserva e vincula professores às turmas. <b>Professor(a):</b> reserva no mês corrente e cancela as próprias reservas.</p>
+      </div>
+    </div>
+    <!-- LISTA OFICIAL (admin) -->
+    <div id="aba-lista" class="oculto">
+      <div class="painel">
+        <h2>Lista oficial de professores</h2>
+        <p class="dica" style="margin:-4px 0 12px">Só consegue se cadastrar quem estiver nesta lista, com o MASP e o nome iguais aos da secretaria. A conferência usa o primeiro nome e o último sobrenome. Cada MASP só pode ser usado em um cadastro. A lista é vista só pelo administrador.</p>
+        <label for="lista-colar" style="margin-top:0">Cole aqui a lista (uma pessoa por linha: nome e MASP)</label>
+        <textarea id="lista-colar" placeholder="Maria Aparecida da Silva;1234567-8&#10;João Pereira Santos;2345678-9"></textarea>
+        <div class="dica">Pode copiar duas colunas direto da planilha (nome e MASP, em qualquer ordem). Também aceita ponto e vírgula ou vírgula entre os dois.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn" id="btn-importar">Importar lista</button>
+        </div>
+        <div id="lista-msg"></div>
+      </div>
+      <div class="painel">
+        <label class="chave-liga"><input type="checkbox" id="chk-auto"> Aprovar automaticamente quem passar na conferência</label>
+        <p class="dica" style="margin-top:6px">Ligado: o acesso é liberado assim que a pessoa confirma o e-mail. Desligado: o cadastro fica aguardando a sua aprovação na aba Usuários.</p>
+      </div>
+      <div class="painel">
+        <h2>Pessoas na lista <small style="color:var(--cinza);font-weight:400" id="lista-total"></small></h2>
+        <input type="text" id="lista-busca" placeholder="Buscar por nome ou MASP…" autocomplete="off">
+        <div class="tabela-wrap" style="margin-top:10px"><table>
+          <thead><tr><th>Nome</th><th>MASP</th><th>Cadastro</th><th></th></tr></thead>
+          <tbody id="tabela-lista"></tbody>
+        </table></div>
       </div>
     </div>
   </main>
@@ -432,7 +527,7 @@
 <footer class="rodape">
   <div class="rodape-in">
     <!-- Nome da ferramenta -->
-    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.1</span></span>
+    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.2</span></span>
 
     <!-- Assinatura Iolux -->
     <span class="rodape-assinatura">
@@ -459,7 +554,8 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+  sendPasswordResetEmail, sendEmailVerification, updatePassword, verifyBeforeUpdateEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, serverTimestamp, runTransaction, writeBatch, arrayUnion, arrayRemove }
@@ -479,11 +575,13 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.1",
+  versao: "1.2",
   nomeEscola: "Agendamento de Espaços",
-  // Domínio interno usado para transformar "nome.sobrenome" em login do Firebase.
-  // Não mude depois que houver usuários cadastrados.
+  // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
+  // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
   dominioLogin: "agendamento.local",
+  // Tamanho mínimo da senha criada pelo(a) usuário(a)
+  senhaMinima: 8,
   // Dias da semana com aula: 0=domingo, 1=segunda ... 6=sábado
   diasLetivos: [1, 2, 3, 4, 5],
   // recreioApos = depois de qual aula acontece o recreio
@@ -506,6 +604,7 @@ const CONFIG = {
    ===================================================================== */
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+auth.languageCode = "pt-BR"; // e-mails de confirmação e de nova senha em português
 const db = getFirestore(app);
 
 const $ = (s) => document.querySelector(s);
@@ -554,7 +653,16 @@ const semAcento = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const normUsuario = (s) => semAcento(String(s).trim().toLowerCase()).replace(/\s+/g, "");
 const normMasp = (s) => String(s).replace(/\D/g, "");
 const emailDe = (usuario) => `${usuario}@${CONFIG.dominioLogin}`;
-const USUARIO_VALIDO = /^[a-z]+\.[a-z]+\d*$/;
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ehContaAntiga = (u) => (u?.email || "").toLowerCase().endsWith("@" + CONFIG.dominioLogin);
+// Chave de conferência do nome: primeiro nome + último sobrenome, sem acentos e em minúsculas.
+// Ignora "Júnior", "Filho", "Neto" etc. no fim. Ex.: "Maria Aparecida da Silva Filho" → "maria silva"
+const SUFIXOS = ["junior", "jr", "filho", "filha", "neto", "neta", "sobrinho", "sobrinha", "segundo", "terceiro"];
+function chaveNome(nome) {
+  const p = semAcento(String(nome || "")).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  while (p.length > 2 && SUFIXOS.includes(p[p.length - 1])) p.pop();
+  return p.length ? (p.length > 1 ? `${p[0]} ${p[p.length - 1]}` : p[0]) : "";
+}
 
 /* =====================================================================
    ESTADO
@@ -562,7 +670,8 @@ const USUARIO_VALIDO = /^[a-z]+\.[a-z]+\d*$/;
 const S = {
   user: null, perfil: null,
   espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
-  profAbertos: new Set(),
+  lista: [], maspUsados: new Map(), config: {},
+  profAbertos: new Set(), maspDigitado: null,
   espacoSel: null, ano: 0, mes: 0, aba: "planner",
   diaAberto: null, slotAberto: null, editando: null,
   unsubs: {}
@@ -589,8 +698,11 @@ function traduzErro(e) {
     "auth/wrong-password": "Usuário ou senha incorretos.",
     "auth/user-not-found": "Usuário ou senha incorretos.",
     "auth/invalid-email": "Usuário inválido. Use o formato nome.sobrenome.",
-    "auth/email-already-in-use": "Esse usuário já existe. Se for outra pessoa com o mesmo nome, acrescente um número (ex.: maria.silva2).",
-    "auth/weak-password": "O MASP precisa ter pelo menos 6 dígitos.",
+    "auth/email-already-in-use": "Esse e-mail já tem cadastro. Use \"Esqueci minha senha\" se não lembrar a senha.",
+    "auth/weak-password": `A senha precisa ter pelo menos ${CONFIG.senhaMinima} caracteres.`,
+    "auth/requires-recent-login": "Por segurança, saia e entre de novo antes de fazer isso.",
+    "auth/missing-email": "Digite o seu e-mail.",
+    "auth/too-many-requests-email": "Muitos e-mails enviados. Aguarde alguns minutos.",
     "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
     "auth/network-request-failed": "Sem conexão com a internet.",
     "permission-denied": "Você não tem permissão para essa ação.",
@@ -606,14 +718,14 @@ function mensagem(el, texto, tipo = "erro") {
    TELAS E SESSÃO
    ===================================================================== */
 function mostrarTela(nome) {
-  ["carregando", "login", "pendente", "principal"].forEach((t) =>
+  ["carregando", "login", "pendente", "verificar", "migrar", "principal"].forEach((t) =>
     $("#tela-" + t).classList.toggle("oculto", t !== nome));
 }
 function pararTudo() {
   Object.values(S.unsubs).forEach((u) => { try { u(); } catch (_) {} });
   S.unsubs = {};
   Object.assign(S, { perfil: null, espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
-    profAbertos: new Set(), espacoSel: null, diaAberto: null, slotAberto: null, editando: null });
+    lista: [], maspUsados: new Map(), config: {}, profAbertos: new Set(), espacoSel: null, diaAberto: null, slotAberto: null, editando: null });
   fecharModal();
 }
 
@@ -623,15 +735,21 @@ onAuthStateChanged(auth, (u) => { if (!cadastrando) iniciarSessao(u); });
 async function iniciarSessao(u) {
   pararTudo();
   S.user = u;
-  if (!u) { mostrarTela("login"); return; }
+  if (!u) { S.maspDigitado = null; mostrarTela("login"); return; }
   mostrarTela("carregando");
   let snap;
   try { snap = await getDoc(doc(db, "usuarios", u.uid)); }
   catch (e) { mostrarPendente("Não foi possível carregar seu perfil. " + traduzErro(e)); return; }
   if (!snap.exists()) { mostrarPendente("Seu cadastro não foi encontrado. Procure o administrador."); return; }
   S.perfil = { uid: u.uid, ...snap.data() };
-  if (S.perfil.status === "pendente") { mostrarPendente("Seu cadastro foi enviado e está aguardando a aprovação do administrador. Tente entrar novamente mais tarde."); return; }
-  if (S.perfil.status !== "aprovado") { mostrarPendente("Seu acesso não está liberado. Procure o administrador da escola."); return; }
+  const st = S.perfil.status;
+  if (st === "recusado" || st === "bloqueado") { mostrarPendente("Seu acesso não está liberado. Procure o administrador da escola."); return; }
+  // Conta antiga (nome.sobrenome + MASP): precisa passar para e-mail e senha própria
+  if (ehContaAntiga(u)) { abrirMigracao(); return; }
+  // Conta nova: o e-mail precisa estar confirmado
+  if (!u.emailVerified) { abrirVerificacao(); return; }
+  if (st === "pendente") { mostrarPendente("Seu e-mail foi confirmado e o cadastro está aguardando a aprovação do administrador. Tente entrar novamente mais tarde."); return; }
+  if (st !== "aprovado") { mostrarPendente("Seu acesso não está liberado. Procure o administrador da escola."); return; }
   abrirPrincipal();
 }
 function mostrarPendente(texto) {
@@ -652,46 +770,176 @@ function trocarFormLogin(entrar) {
 
 $("#form-login").onsubmit = async (e) => {
   e.preventDefault();
-  const usuario = normUsuario($("#login-usuario").value);
-  const senha = normMasp($("#login-senha").value);
+  const entrada = $("#login-usuario").value.trim();
+  const senha = $("#login-senha").value;
   const btn = e.submitter; btn.disabled = true;
   mensagem($("#login-msg"), "");
-  try { await signInWithEmailAndPassword(auth, emailDe(usuario), senha); }
-  catch (err) { mensagem($("#login-msg"), traduzErro(err)); }
+  try {
+    if (entrada.includes("@")) {
+      S.maspDigitado = null;
+      await signInWithEmailAndPassword(auth, entrada.toLowerCase(), senha);
+    } else {
+      // Conta antiga: usuário nome.sobrenome. A senha pode ser o MASP (com ou sem traço) ou a nova senha.
+      const email = emailDe(normUsuario(entrada));
+      const tentativas = [...new Set([senha, normMasp(senha)])].filter(Boolean);
+      let erro = null;
+      for (const t of tentativas) {
+        S.maspDigitado = /^\d+$/.test(t) ? t : null;
+        try { await signInWithEmailAndPassword(auth, email, t); erro = null; break; }
+        catch (err) { erro = err; }
+      }
+      if (erro) throw erro;
+    }
+  } catch (err) { S.maspDigitado = null; mensagem($("#login-msg"), traduzErro(err)); }
   finally { btn.disabled = false; }
 };
+
+$("#btn-esqueci").onclick = async () => {
+  const el = $("#login-msg");
+  const email = $("#login-usuario").value.trim().toLowerCase();
+  if (!email) return mensagem(el, "Digite seu e-mail no campo acima e clique de novo em \"Esqueci minha senha\".");
+  if (!email.includes("@")) return mensagem(el, "Contas antigas ainda não têm recuperação por e-mail. Entre com o usuário (nome.sobrenome) e o MASP para atualizar seu acesso.");
+  if (!EMAIL_VALIDO.test(email)) return mensagem(el, "Esse e-mail não parece válido.");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    mensagem(el, "Se houver uma conta com esse e-mail, você vai receber um link para criar uma nova senha. Confira também a caixa de spam.", "ok");
+  } catch (err) { mensagem(el, traduzErro(err)); }
+};
+
+/* ---------- Cadastro com conferência na lista oficial ---------- */
+const MSG_CONFERENCIA = "Não conseguimos confirmar o seu MASP. Confira se o MASP e o nome estão iguais aos do registro da secretaria (vale o primeiro nome e o último sobrenome). Se estiver tudo certo, procure a direção: o MASP pode não estar na lista da escola ou já ter sido usado em outro cadastro.";
 
 $("#form-cadastro").onsubmit = async (e) => {
   e.preventDefault();
   const el = $("#cad-msg");
   const nome = $("#cad-nome").value.trim().replace(/\s+/g, " ");
-  const usuario = normUsuario($("#cad-usuario").value);
   const masp = normMasp($("#cad-masp").value);
-  const masp2 = normMasp($("#cad-masp2").value);
-  if (nome.split(" ").length < 2) return mensagem(el, "Digite seu nome completo.");
-  if (!USUARIO_VALIDO.test(usuario)) return mensagem(el, "Usuário inválido. Use primeiro nome + ponto + último sobrenome, sem acentos (ex.: maria.silva).");
-  if (masp.length < 6) return mensagem(el, "O MASP precisa ter pelo menos 6 dígitos.");
-  if (masp !== masp2) return mensagem(el, "Os dois MASPs digitados não são iguais.");
+  const email = $("#cad-email").value.trim().toLowerCase();
+  const senha = $("#cad-senha").value, senha2 = $("#cad-senha2").value;
+  const chave = chaveNome(nome);
+  if (nome.split(" ").length < 2 || !chave.includes(" ")) return mensagem(el, "Digite seu nome completo.");
+  if (masp.length < 6 || masp.length > 12) return mensagem(el, "Confira o MASP: ele precisa ter entre 6 e 12 números.");
+  if (!EMAIL_VALIDO.test(email)) return mensagem(el, "Digite um e-mail válido.");
+  if (email.endsWith("@" + CONFIG.dominioLogin)) return mensagem(el, "Use o seu e-mail pessoal ou institucional.");
+  if (senha.length < CONFIG.senhaMinima) return mensagem(el, `A senha precisa ter pelo menos ${CONFIG.senhaMinima} caracteres.`);
+  if (senha === masp) return mensagem(el, "Por segurança, a senha não pode ser o seu MASP.");
+  if (senha !== senha2) return mensagem(el, "As duas senhas digitadas não são iguais.");
 
   const btn = e.submitter; btn.disabled = true;
+  mensagem(el, "");
   cadastrando = true;
+  let cred = null;
   try {
-    const cred = await createUserWithEmailAndPassword(auth, emailDe(usuario), masp);
-    await setDoc(doc(db, "usuarios", cred.user.uid), {
-      nome, usuario, role: "professor", status: "pendente", criadoEm: serverTimestamp()
+    cred = await createUserWithEmailAndPassword(auth, email, senha);
+    let auto = false;
+    try { auto = (await getDoc(doc(db, "config", "geral"))).data()?.aprovacaoAutomatica === true; } catch (_) {}
+    const lote = writeBatch(db);
+    lote.set(doc(db, "usuarios", cred.user.uid), {
+      nome, email, masp, chave, role: "professor", status: auto ? "aprovado" : "pendente", criadoEm: serverTimestamp()
     });
+    lote.set(doc(db, "maspUsados", masp), { uid: cred.user.uid, criadoEm: serverTimestamp() });
+    try { await lote.commit(); }
+    catch (err) { throw err?.code === "permission-denied" ? new Error("CONFERENCIA") : err; }
+    try { await sendEmailVerification(cred.user); } catch (_) {}
     cadastrando = false;
     $("#form-cadastro").reset();
     await iniciarSessao(cred.user);
   } catch (err) {
+    // Se a conferência falhar, apaga a conta recém-criada para não sobrar login sem cadastro
+    if (cred?.user) { try { await cred.user.delete(); } catch (_) { try { await signOut(auth); } catch (__) {} } }
     cadastrando = false;
-    mensagem(el, traduzErro(err));
-    if (auth.currentUser) iniciarSessao(auth.currentUser);
+    mensagem(el, err?.message === "CONFERENCIA" ? MSG_CONFERENCIA : traduzErro(err));
+    if (auth.currentUser) iniciarSessao(auth.currentUser); else mostrarTela("login");
+  } finally { btn.disabled = false; }
+};
+
+/* ---------- Confirmação do e-mail ---------- */
+function abrirVerificacao() {
+  $("#verificar-email").textContent = S.user?.email || "";
+  mensagem($("#verificar-msg"), "");
+  mostrarTela("verificar");
+}
+$("#btn-ja-confirmei").onclick = async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    await auth.currentUser.reload();
+    if (!auth.currentUser.emailVerified) {
+      mensagem($("#verificar-msg"), "Ainda não recebemos a confirmação. Clique no link do e-mail e tente de novo.");
+      return;
+    }
+    await auth.currentUser.getIdToken(true); // atualiza a credencial para as regras verem o e-mail confirmado
+    await iniciarSessao(auth.currentUser);
+  } catch (err) { mensagem($("#verificar-msg"), traduzErro(err)); }
+  finally { btn.disabled = false; }
+};
+$("#btn-reenviar").onclick = async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  try { await sendEmailVerification(auth.currentUser); mensagem($("#verificar-msg"), "E-mail reenviado. Confira também a caixa de spam.", "ok"); }
+  catch (err) { mensagem($("#verificar-msg"), err?.code === "auth/too-many-requests" ? traduzErro({ code: "auth/too-many-requests-email" }) : traduzErro(err)); }
+  finally { setTimeout(() => (btn.disabled = false), 30000); }
+};
+
+/* ---------- Atualização das contas antigas ---------- */
+const precisaConferirMasp = () => S.perfil?.role === "professor" && !S.perfil?.masp;
+function abrirMigracao() {
+  $("#form-migrar").reset();
+  $("#form-migrar").classList.remove("oculto");
+  $("#migrar-feito").classList.add("oculto");
+  $("#migrar-campo-masp").classList.toggle("oculto", !(precisaConferirMasp() && !S.maspDigitado));
+  if (S.perfil?.email && !ehContaAntiga({ email: S.perfil.email })) $("#mig-email").value = S.perfil.email;
+  mensagem($("#migrar-msg"), "");
+  mostrarTela("migrar");
+}
+$("#form-migrar").onsubmit = async (e) => {
+  e.preventDefault();
+  const el = $("#migrar-msg");
+  const email = $("#mig-email").value.trim().toLowerCase();
+  const senha = $("#mig-senha").value, senha2 = $("#mig-senha2").value;
+  const masp = precisaConferirMasp() ? (S.maspDigitado || normMasp($("#mig-masp").value)) : null;
+  if (!EMAIL_VALIDO.test(email) || email.endsWith("@" + CONFIG.dominioLogin)) return mensagem(el, "Digite um e-mail válido, que você acessa.");
+  if (senha.length < CONFIG.senhaMinima) return mensagem(el, `A nova senha precisa ter pelo menos ${CONFIG.senhaMinima} caracteres.`);
+  if (/^\d+$/.test(senha) && senha === (masp || S.perfil?.masp || S.maspDigitado)) return mensagem(el, "Por segurança, a nova senha não pode ser o seu MASP.");
+  if (senha !== senha2) return mensagem(el, "As duas senhas digitadas não são iguais.");
+  if (precisaConferirMasp() && (!masp || masp.length < 6)) {
+    $("#migrar-campo-masp").classList.remove("oculto");
+    return mensagem(el, "Digite o seu MASP.");
+  }
+  const btn = e.submitter; btn.disabled = true;
+  mensagem(el, "");
+  const u = auth.currentUser;
+  try {
+    // 1) Guarda o e-mail novo e, para professores, confere o MASP na lista oficial
+    if (masp) {
+      const lote = writeBatch(db);
+      lote.update(doc(db, "usuarios", u.uid), { email, masp, chave: chaveNome(S.perfil.nome) });
+      lote.set(doc(db, "maspUsados", masp), { uid: u.uid, criadoEm: serverTimestamp() });
+      try { await lote.commit(); }
+      catch (err) { throw err?.code === "permission-denied" ? new Error("CONFERENCIA") : err; }
+      S.perfil.masp = masp;
+    } else {
+      await updateDoc(doc(db, "usuarios", u.uid), { email });
+    }
+    S.perfil.email = email;
+    // 2) Troca a senha (o MASP deixa de funcionar como senha)
+    await updatePassword(u, senha);
+    S.maspDigitado = null;
+    // 3) Envia o link para confirmar o e-mail; ao clicar, o login passa a ser o e-mail
+    await verifyBeforeUpdateEmail(u, email);
+    $("#form-migrar").classList.add("oculto");
+    $("#migrar-feito-texto").innerHTML = `<b>Quase pronto!</b> Enviamos um link para <b>${esc(email)}</b> (confira também o spam). Clique nele para confirmar.<br><br>
+      Depois disso, entre com esse e-mail e a sua nova senha. Até confirmar, você ainda entra com o usuário antigo e a <b>nova</b> senha.`;
+    $("#migrar-feito").classList.remove("oculto");
+  } catch (err) {
+    mensagem(el, err?.message === "CONFERENCIA"
+      ? "Não conseguimos confirmar o seu MASP na lista da secretaria (pode não estar na lista, estar com o nome diferente ou já ter sido usado). Procure a direção."
+      : traduzErro(err));
   } finally { btn.disabled = false; }
 };
 
 $("#btn-sair").onclick = () => signOut(auth);
 $("#btn-sair-pendente").onclick = () => signOut(auth);
+$("#btn-sair-verificar").onclick = () => signOut(auth);
+$("#btn-sair-migrar").onclick = () => signOut(auth);
 
 /* =====================================================================
    SISTEMA PRINCIPAL
@@ -753,9 +1001,25 @@ function abrirPrincipal() {
     S.unsubs.usuarios = onSnapshot(collection(db, "usuarios"), (snap) => {
       S.usuarios = snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
         .sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR"));
-      if (ehAdmin()) renderUsuarios();
+      if (ehAdmin()) { renderUsuarios(); renderLista(); }
       renderProfessores();
     }, (e) => toast(traduzErro(e), "erro"));
+  }
+
+  if (ehAdmin()) {
+    S.unsubs.lista = onSnapshot(collection(db, "listaOficial"), (snap) => {
+      S.lista = snap.docs.map((d) => ({ masp: d.id, ...d.data() }))
+        .sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR"));
+      renderLista();
+    }, (e) => toast(traduzErro(e), "erro"));
+    S.unsubs.maspUsados = onSnapshot(collection(db, "maspUsados"), (snap) => {
+      S.maspUsados = new Map(snap.docs.map((d) => [d.id, d.data().uid]));
+      renderLista();
+    }, (e) => toast(traduzErro(e), "erro"));
+    S.unsubs.config = onSnapshot(doc(db, "config", "geral"), (snap) => {
+      S.config = snap.data() || {};
+      $("#chk-auto").checked = S.config.aprovacaoAutomatica === true;
+    }, () => {});
   }
 }
 
@@ -779,7 +1043,7 @@ $("#abas").onclick = (e) => {
 function trocarAba(aba) {
   S.aba = aba;
   $$("#abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === aba));
-  ["planner", "minhas", "espacos", "turmas", "professores", "usuarios"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
+  ["planner", "minhas", "espacos", "turmas", "professores", "usuarios", "lista"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
 }
 
 /* =====================================================================
@@ -1268,7 +1532,8 @@ function renderProfessores() {
   cont.classList.toggle("oculto", !semTurma);
 
   const busca = normUsuario($("#busca-prof").value || "");
-  const lista = profs.filter((u) => !busca || normUsuario(u.nome || "").includes(busca) || (u.usuario || "").includes(busca));
+  const lista = profs.filter((u) => !busca || normUsuario(u.nome || "").includes(busca)
+    || (u.usuario || "").includes(busca) || (u.email || "").toLowerCase().includes(busca));
   const box = $("#lista-professores");
   if (!profs.length) { box.innerHTML = `<p class="vazio-info">Nenhum(a) professor(a) cadastrado(a) ainda.</p>`; return; }
   if (!ativas.length) { box.innerHTML = `<p class="vazio-info">Nenhuma turma cadastrada. O administrador cadastra as turmas na aba <b>Turmas</b>.</p>`; return; }
@@ -1287,7 +1552,7 @@ function renderProfessores() {
     return `<details class="prof" data-uid="${esc(u.uid)}" ${S.profAbertos.has(u.uid) ? "open" : ""}>
       <summary>
         <div class="info"><b>${esc(u.nome)}</b>
-          <small>${esc(u.usuario)}${u.status === "pendente" ? " · aguardando aprovação" : ""}${nomesVinc.length ? " · " + nomesVinc.map(esc).join(", ") : ""}</small></div>
+          <small>${esc(u.email && !ehContaAntiga({ email: u.email }) ? u.email : (u.usuario || ""))}${u.status === "pendente" ? " · aguardando aprovação" : ""}${nomesVinc.length ? " · " + nomesVinc.map(esc).join(", ") : ""}</small></div>
         <span class="qtd ${n ? "" : "zero"}">${n ? n + (n === 1 ? " turma" : " turmas") : "sem turma"}</span>
       </summary>
       <div class="prof-corpo">${grupos}</div>
@@ -1314,6 +1579,98 @@ $("#lista-professores").onclick = async (e) => {
 };
 
 /* =====================================================================
+   LISTA OFICIAL DE PROFESSORES (ADMIN)
+   ===================================================================== */
+// Lê linhas coladas da planilha: nome e MASP em qualquer ordem, separados por tab, ";" ou ","
+function lerListaColada(texto) {
+  const ok = new Map(), ignoradas = [];
+  for (const linhaBruta of String(texto).split(/\r?\n/)) {
+    const linha = linhaBruta.trim();
+    if (!linha) continue;
+    let partes = linha.split(/\t|;/).map((p) => p.trim()).filter(Boolean);
+    if (partes.length < 2) partes = linha.split(",").map((p) => p.trim()).filter(Boolean);
+    const idxMasp = partes.findIndex((p) => !/[a-zA-ZÀ-ÿ]/.test(p) && normMasp(p).length >= 6);
+    const nome = partes.filter((_, i) => i !== idxMasp).find((p) => /[a-zA-ZÀ-ÿ]/.test(p));
+    const masp = idxMasp >= 0 ? normMasp(partes[idxMasp]) : "";
+    if (!masp || masp.length > 12 || !nome || !chaveNome(nome).includes(" ")) { ignoradas.push(linha); continue; }
+    const nomeLimpo = nome.replace(/\s+/g, " ").slice(0, 80);
+    ok.set(masp, { masp, nome: nomeLimpo, chave: chaveNome(nomeLimpo) });
+  }
+  return { pessoas: [...ok.values()], ignoradas };
+}
+
+$("#btn-importar").onclick = async (e) => {
+  const el = $("#lista-msg");
+  const { pessoas, ignoradas } = lerListaColada($("#lista-colar").value);
+  if (!pessoas.length) return mensagem(el, "Nenhuma linha válida encontrada. Cada linha precisa ter o nome completo e o MASP.");
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    for (let i = 0; i < pessoas.length; i += 400) {
+      const lote = writeBatch(db);
+      pessoas.slice(i, i + 400).forEach((p) =>
+        lote.set(doc(db, "listaOficial", p.masp), { nome: p.nome, chave: p.chave, atualizadoEm: serverTimestamp() }));
+      await lote.commit();
+    }
+    $("#lista-colar").value = "";
+    el.innerHTML = `<div class="msg ok">${pessoas.length} pessoa(s) importada(s).${ignoradas.length
+      ? ` <br><b>${ignoradas.length} linha(s) ignorada(s)</b> (sem nome completo ou sem MASP): ${ignoradas.slice(0, 5).map(esc).join(" · ")}${ignoradas.length > 5 ? " …" : ""}` : ""}</div>`;
+  } catch (err) { mensagem(el, traduzErro(err)); }
+  finally { btn.disabled = false; }
+};
+
+$("#chk-auto").onchange = async (e) => {
+  try {
+    await setDoc(doc(db, "config", "geral"), { aprovacaoAutomatica: e.target.checked }, { merge: true });
+    toast(e.target.checked ? "Aprovação automática ligada." : "Aprovação automática desligada.", "ok");
+  } catch (err) { toast(traduzErro(err), "erro"); e.target.checked = !e.target.checked; }
+};
+
+function renderLista() {
+  if (!ehAdmin()) return;
+  $("#lista-total").textContent = S.lista.length
+    ? `(${S.lista.length} · ${S.lista.filter((p) => S.maspUsados.has(p.masp)).length} já cadastrada(s))` : "";
+  const busca = normUsuario($("#lista-busca").value || "");
+  const buscaNum = normMasp($("#lista-busca").value || "");
+  const filtrada = S.lista.filter((p) => !busca || normUsuario(p.nome).includes(busca) || (buscaNum && p.masp.includes(buscaNum)));
+  const corpo = $("#tabela-lista");
+  if (!S.lista.length) { corpo.innerHTML = `<tr><td colspan="4" class="vazio-info">A lista está vazia. Cole os nomes e MASPs acima e clique em <b>Importar lista</b>.</td></tr>`; return; }
+  if (!filtrada.length) { corpo.innerHTML = `<tr><td colspan="4" class="vazio-info">Ninguém encontrado.</td></tr>`; return; }
+  const MAX = 300;
+  corpo.innerHTML = filtrada.slice(0, MAX).map((p) => {
+    const uid = S.maspUsados.get(p.masp);
+    const conta = uid ? S.usuarios.find((u) => u.uid === uid) : null;
+    const cad = uid
+      ? `<span class="pill sim">Cadastrado</span>${conta ? ` <small style="color:var(--cinza)">${esc(conta.nome)}${chaveNome(conta.nome) !== p.chave ? " (nome diferente!)" : ""}</small>` : ""}`
+      : `<span class="pill nao">Ainda não</span>`;
+    return `<tr><td>${esc(p.nome)}</td><td>${esc(p.masp)}</td><td>${cad}</td><td style="white-space:nowrap;text-align:right">
+      ${uid ? `<button class="btn sec peq" data-lst="liberar" data-masp="${esc(p.masp)}">Liberar MASP</button>` : ""}
+      <button class="btn vermelho peq" data-lst="remover" data-masp="${esc(p.masp)}">Remover</button></td></tr>`;
+  }).join("") + (filtrada.length > MAX ? `<tr><td colspan="4" class="dica">Mostrando ${MAX} de ${filtrada.length}. Use a busca para achar alguém.</td></tr>` : "");
+}
+$("#lista-busca").oninput = () => renderLista();
+$("#tabela-lista").onclick = async (e) => {
+  const b = e.target.closest("[data-lst]");
+  if (!b) return;
+  const p = S.lista.find((x) => x.masp === b.dataset.masp);
+  if (!p) return;
+  try {
+    if (b.dataset.lst === "remover") {
+      if (!confirm(`Remover ${p.nome} (MASP ${p.masp}) da lista oficial?\n\nQuem já tem cadastro continua com acesso. Novos cadastros com esse MASP serão recusados.`)) return;
+      await deleteDoc(doc(db, "listaOficial", p.masp));
+    } else if (b.dataset.lst === "liberar") {
+      const uid = S.maspUsados.get(p.masp);
+      const conta = S.usuarios.find((u) => u.uid === uid);
+      if (!confirm(`Liberar o MASP ${p.masp} para um novo cadastro?\n\nUse quando alguém usou o MASP de outra pessoa ou quando o(a) professor(a) perdeu o acesso ao e-mail.\n\n${conta ? `A conta atual (${conta.nome}${conta.email ? " · " + conta.email : ""}) será BLOQUEADA.` : ""}`)) return;
+      const lote = writeBatch(db);
+      lote.delete(doc(db, "maspUsados", p.masp));
+      if (conta) lote.update(doc(db, "usuarios", conta.uid), { status: "bloqueado", masp: null, chave: null });
+      await lote.commit();
+      toast("MASP liberado.", "ok");
+    }
+  } catch (err) { toast(traduzErro(err), "erro"); }
+};
+
+/* =====================================================================
    USUÁRIOS (ADMIN)
    ===================================================================== */
 function renderUsuarios() {
@@ -1323,7 +1680,7 @@ function renderUsuarios() {
   cont.classList.toggle("oculto", !pend.length);
 
   $("#lista-pendentes").innerHTML = pend.length ? pend.map((u) => `<div class="item">
-      <div class="info"><b>${esc(u.nome)}</b><small>Usuário: ${esc(u.usuario)}</small></div>
+      <div class="info"><b>${esc(u.nome)}</b><small>${esc(u.email || u.usuario || "")}${u.masp ? " · MASP " + esc(u.masp) + " (conferido na lista oficial)" : ""}</small></div>
       <button class="btn verde peq" data-usr="aprovar" data-id="${esc(u.uid)}">Aprovar</button>
       <button class="btn sec peq" data-usr="recusar" data-id="${esc(u.uid)}">Recusar</button></div>`).join("")
     : `<p class="vazio-info">Nenhum cadastro pendente.</p>`;
@@ -1331,7 +1688,8 @@ function renderUsuarios() {
   $("#tabela-usuarios").innerHTML = S.usuarios.map((u) => {
     const eu = u.uid === S.user.uid;
     const opt = (obj, atual) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === atual ? "selected" : ""}>${v}</option>`).join("");
-    return `<tr><td>${esc(u.nome)}${eu ? " <small>(você)</small>" : ""}</td><td>${esc(u.usuario)}</td>
+    const login = u.email && !ehContaAntiga({ email: u.email }) ? u.email : (u.usuario || "");
+    return `<tr><td>${esc(u.nome)}${eu ? " <small>(você)</small>" : ""}</td><td>${esc(login)}</td><td>${esc(u.masp || "—")}</td>
       <td><select data-campo="role" data-id="${esc(u.uid)}" ${eu ? "disabled" : ""}>${opt(PERFIS, u.role)}</select></td>
       <td><select data-campo="status" data-id="${esc(u.uid)}" ${eu ? "disabled" : ""}>${opt(SITUACOES, u.status)}</select></td></tr>`;
   }).join("");
