@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.3
+  Projeto: Agendamento de Espaços · Versão 1.4
 -->
 <html lang="pt-BR">
 <head>
@@ -203,6 +203,38 @@
   .tchip.on::before { content: "✓ "; }
   .tchip:disabled { opacity: .5; cursor: default; }
 
+  /* ---------- Semana (supervisão) ---------- */
+  .sem-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sem-cab h2 { margin: 0; font-size: 19px; }
+  .sem-cab .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sem-tabela-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sem-tabela { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
+  .sem-tabela th, .sem-tabela td { border-bottom: 1px solid var(--borda); border-right: 1px solid var(--borda); padding: 8px; vertical-align: top; text-align: left; }
+  .sem-tabela tr > :first-child { border-left: 1px solid var(--borda); }
+  .sem-tabela thead th { background: var(--cinza-claro); border-top: 1px solid var(--borda); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #374151; }
+  .sem-tabela thead th small { display: block; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--cinza); font-size: 12px; }
+  .sem-tabela thead th.hoje { background: var(--azul-claro); color: var(--azul); }
+  .sem-tabela thead th:first-child { border-radius: 10px 0 0 0; } .sem-tabela thead th:last-child { border-radius: 0 10px 0 0; }
+  .sem-tabela th.esp { width: 170px; background: #fafbfc; font-weight: 700; font-size: 13.5px; position: sticky; left: 0; z-index: 1; }
+  .sem-tabela td.hoje { background: #f8fbff; }
+  .sem-tabela tbody th.esp { text-transform: none; letter-spacing: 0; color: var(--texto); }
+  .sem-item { display: block; width: 100%; text-align: left; border: 1px solid var(--vermelho-borda); background: var(--vermelho-claro); border-radius: 8px; padding: 5px 7px; margin-bottom: 5px; cursor: pointer; font: inherit; color: var(--texto); }
+  .sem-item:hover { border-color: var(--vermelho); }
+  .sem-item b { color: #9b2c2c; font-variant-numeric: tabular-nums; }
+  .sem-item small { display: block; color: var(--cinza); font-size: 12px; }
+  .sem-vazio { color: #c0c5cc; }
+  .sem-total { font-size: 13px; color: var(--cinza); margin: 10px 0 0; }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #fff; }
+    .topo, .rodape, #toast, .modal, .sem-nao-imprime { display: none !important; }
+    .painel { box-shadow: none; padding: 0; }
+    .sem-tabela-box { overflow: visible; }
+    .sem-tabela { min-width: 0; font-size: 11px; }
+    .sem-tabela th.esp { position: static; }
+    .sem-item { border-color: #ccc; background: #fff; break-inside: avoid; }
+  }
+
   @media (max-width: 640px) {
     .dia { min-height: 62px; padding: 5px; gap: 4px; }
     .dia .num { font-size: 13px; }
@@ -387,6 +419,7 @@
     <nav class="abas" id="abas">
       <button data-aba="planner" class="ativa">Planner</button>
       <button data-aba="minhas">Minhas reservas</button>
+      <button data-aba="semana" class="so-gestor">Semana</button>
       <button data-aba="espacos" class="so-admin">Espaços</button>
       <button data-aba="turmas" class="so-admin">Turmas</button>
       <button data-aba="professores" class="so-gestor">Professores <span id="cont-sem-turma" class="contador oculto" title="Professores sem turma vinculada"></span></button>
@@ -424,6 +457,25 @@
       <div class="painel">
         <h2>Minhas próximas reservas</h2>
         <div id="lista-minhas"></div>
+      </div>
+    </div>
+
+    <!-- SEMANA (supervisão e admin) -->
+    <div id="aba-semana" class="oculto">
+      <div class="painel">
+        <div class="chips sem-nao-imprime" id="chips-turno"></div>
+        <div class="sem-cab">
+          <h2 id="sem-titulo"></h2>
+          <div class="nav sem-nao-imprime">
+            <button class="btn sec peq" id="sem-ant" title="Semana anterior">‹</button>
+            <button class="btn sec peq" id="sem-hoje">Esta semana</button>
+            <button class="btn sec peq" id="sem-prox" title="Próxima semana">›</button>
+            <button class="btn sec peq" id="sem-imprimir">Imprimir</button>
+          </div>
+        </div>
+        <div class="sem-tabela-box" id="sem-tabela"></div>
+        <p class="sem-total" id="sem-total"></p>
+        <p class="dica sem-nao-imprime" style="margin-top:6px">Clique em uma reserva para abrir o dia e editar ou cancelar.</p>
       </div>
     </div>
 
@@ -529,7 +581,7 @@
 <footer class="rodape">
   <div class="rodape-in">
     <!-- Nome da ferramenta -->
-    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.3</span></span>
+    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.4</span></span>
 
     <!-- Assinatura Iolux -->
     <span class="rodape-assinatura">
@@ -577,7 +629,7 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.3",
+  versao: "1.4",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
   // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
@@ -676,6 +728,7 @@ const S = {
   profAbertos: new Set(), maspDigitado: null,
   espacoSel: null, ano: 0, mes: 0, aba: "planner",
   diaAberto: null, slotAberto: null, editando: null,
+  semana: new Map(), semanaIni: null, semanaTurno: null,
   unsubs: {}
 };
 const ehAdmin = () => S.perfil?.role === "admin";
@@ -727,7 +780,8 @@ function pararTudo() {
   Object.values(S.unsubs).forEach((u) => { try { u(); } catch (_) {} });
   S.unsubs = {};
   Object.assign(S, { perfil: null, espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
-    lista: [], maspUsados: new Map(), config: {}, profAbertos: new Set(), espacoSel: null, diaAberto: null, slotAberto: null, editando: null });
+    lista: [], maspUsados: new Map(), config: {}, profAbertos: new Set(), espacoSel: null, diaAberto: null, slotAberto: null, editando: null,
+    semana: new Map(), semanaIni: null, semanaTurno: null });
   fecharModal();
 }
 
@@ -1045,7 +1099,8 @@ $("#abas").onclick = (e) => {
 function trocarAba(aba) {
   S.aba = aba;
   $$("#abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === aba));
-  ["planner", "minhas", "espacos", "turmas", "professores", "usuarios", "lista"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
+  ["planner", "minhas", "semana", "espacos", "turmas", "professores", "usuarios", "lista"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
+  if (aba === "semana") abrirSemana();
 }
 
 /* =====================================================================
@@ -1125,6 +1180,133 @@ function renderPlanner() {
 $("#grade").onclick = (e) => {
   const b = e.target.closest("[data-dia]");
   if (b) abrirDia(b.dataset.dia);
+};
+
+/* =====================================================================
+   SEMANA (supervisão e administrador): reservas por turno, espaço e dia
+   ===================================================================== */
+const dataLocal = (str) => { const [a, m, d] = str.split("-").map(Number); return new Date(a, m - 1, d); };
+const strData = (dt) => ymd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+const somaDias = (str, n) => { const dt = dataLocal(str); dt.setDate(dt.getDate() + n); return strData(dt); };
+// Segunda-feira da semana atual (no sábado e no domingo, já mostra a próxima semana)
+function segundaDaSemana() {
+  const dt = new Date(); const dow = dt.getDay();
+  dt.setDate(dt.getDate() + (dow === 0 ? 1 : dow === 6 ? 2 : 1 - dow));
+  return strData(dt);
+}
+// Turno mais provável pelo horário de agora
+function turnoAgora() {
+  const agora = new Date(); const min = agora.getHours() * 60 + agora.getMinutes();
+  const paraMin = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+  let escolhido = CONFIG.turnos[0].id;
+  for (const t of CONFIG.turnos) if (min >= paraMin(t.inicio) - 60) escolhido = t.id;
+  return escolhido;
+}
+// Dias letivos da semana, de segunda em diante
+function diasDaSemana() {
+  return [...CONFIG.diasLetivos].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+    .map((dow) => somaDias(S.semanaIni, (dow + 6) % 7));
+}
+
+function abrirSemana() {
+  if (!ehGestor()) return;
+  if (!S.semanaTurno) S.semanaTurno = turnoAgora();
+  if (!S.semanaIni) { S.semanaIni = segundaDaSemana(); assinarSemana(); }
+  else renderSemana();
+}
+function assinarSemana() {
+  if (S.unsubs.semana) S.unsubs.semana();
+  const dias = diasDaSemana();
+  S.semana = new Map();
+  renderSemana();
+  S.unsubs.semana = onSnapshot(query(collection(db, "reservas"),
+    where("data", ">=", dias[0]), where("data", "<=", dias[dias.length - 1])), (snap) => {
+    S.semana = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    renderSemana();
+  }, (e) => toast(traduzErro(e), "erro"));
+}
+function mudarSemana(delta) {
+  S.semanaIni = delta === 0 ? segundaDaSemana() : somaDias(S.semanaIni, 7 * delta);
+  assinarSemana();
+}
+$("#sem-ant").onclick = () => mudarSemana(-1);
+$("#sem-prox").onclick = () => mudarSemana(1);
+$("#sem-hoje").onclick = () => mudarSemana(0);
+$("#sem-imprimir").onclick = () => window.print();
+$("#chips-turno").onclick = (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  S.semanaTurno = b.dataset.turno;
+  renderSemana();
+};
+
+function renderSemana() {
+  if (!S.semanaIni || !ehGestor()) return;
+  const turno = CONFIG.turnos.find((t) => t.id === S.semanaTurno) || CONFIG.turnos[0];
+  $("#chips-turno").innerHTML = CONFIG.turnos.map((t) =>
+    `<button class="chip ${t.id === turno.id ? "ativo" : ""}" data-turno="${t.id}">${esc(t.nome)}</button>`).join("");
+  const dias = diasDaSemana();
+  const ini = dataLocal(dias[0]), fim = dataLocal(dias[dias.length - 1]);
+  const mesmoMes = ini.getMonth() === fim.getMonth();
+  $("#sem-titulo").textContent = `${turno.nome} · ${ini.getDate()}${mesmoMes ? "" : " de " + MESES[ini.getMonth()]} a ${fim.getDate()} de ${MESES[fim.getMonth()]}`;
+
+  const hoje = hojeStr();
+  // agrupa as reservas do turno por espaço e dia
+  const grupo = {};
+  let total = 0;
+  for (const [id, r] of S.semana) {
+    if (r.turno !== turno.id) continue;
+    ((grupo[r.espacoId] ??= {})[r.data] ??= []).push({ id, ...r });
+    total++;
+  }
+  const espacos = [...espacosVisiveis()];
+  // espaços apagados que ainda têm reservas na semana também aparecem
+  for (const eid of Object.keys(grupo)) {
+    if (!espacos.some((e) => e.id === eid)) {
+      const r = Object.values(grupo[eid])[0][0];
+      espacos.push({ id: eid, nome: r.espacoNome || "Espaço removido" });
+    }
+  }
+  if (!espacos.length) {
+    $("#sem-tabela").innerHTML = `<p class="vazio-info">Nenhum espaço cadastrado.</p>`;
+    $("#sem-total").textContent = "";
+    return;
+  }
+  let html = `<table class="sem-tabela"><thead><tr><th class="esp">Espaço</th>`;
+  for (const d of dias) {
+    const dt = dataLocal(d);
+    html += `<th class="${d === hoje ? "hoje" : ""}">${DIAS_CURTO[dt.getDay()]}<small>${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}</small></th>`;
+  }
+  html += `</tr></thead><tbody>`;
+  for (const e of espacos) {
+    html += `<tr><th class="esp">${esc(e.nome)}${e.ativo === false ? ' <small style="color:var(--cinza);font-weight:400">(inativo)</small>' : ""}</th>`;
+    for (const d of dias) {
+      const lista = (grupo[e.id]?.[d] || []).sort((a, b) => a.aula - b.aula);
+      html += `<td class="${d === hoje ? "hoje" : ""}">${lista.length ? lista.map((r) => {
+        const h = horarioDe(r.turno, r.aula);
+        return `<button class="sem-item" data-espaco="${esc(r.espacoId)}" data-dia="${esc(r.data)}"
+          title="${esc(r.aula + "º horário" + (h ? " · " + h.ini + "–" + h.fim : ""))}">
+          <b>${r.aula}º</b> ${h ? h.ini : ""} · ${esc(r.professorNome || "")}
+          <small>${esc(r.turma || "sem turma")}${r.obs ? " · " + esc(r.obs) : ""}</small></button>`;
+      }).join("") : `<span class="sem-vazio">—</span>`}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  $("#sem-tabela").innerHTML = html;
+  $("#sem-total").textContent = total === 0 ? "Nenhuma reserva neste turno na semana."
+    : `${total} ${total === 1 ? "reserva" : "reservas"} neste turno na semana.`;
+}
+// Clique numa reserva: abre o pop-up do dia naquele espaço (para editar ou cancelar)
+$("#sem-tabela").onclick = (e) => {
+  const b = e.target.closest(".sem-item");
+  if (!b) return;
+  const data = b.dataset.dia;
+  if (S.espacos.some((x) => x.id === b.dataset.espaco)) S.espacoSel = b.dataset.espaco;
+  const [a, m] = data.split("-").map(Number);
+  if (a !== S.ano || m !== S.mes) { S.ano = a; S.mes = m; assinarMes(); }
+  renderChips();
+  abrirDia(data);
 };
 
 /* =====================================================================
