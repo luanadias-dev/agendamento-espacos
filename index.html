@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.2
+  Projeto: Agendamento de Espaços · Versão 1.3
 -->
 <html lang="pt-BR">
 <head>
@@ -136,6 +136,8 @@
   .slot { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; border: 1px solid; flex-wrap: wrap; }
   .slot.livre { background: var(--verde-claro); border-color: var(--verde-borda); }
   .slot.ocupado { background: var(--vermelho-claro); border-color: var(--vermelho-borda); }
+  .slot.conflito { background: #fff8e6; border-color: #f3d58a; }
+  .slot.conflito .hora { color: #8a5a00; } .slot.conflito .estado { color: #b26b00; }
   .slot.recreio { background: var(--cinza-claro); border-color: var(--borda); color: var(--cinza); font-size: 13px; padding: 6px 12px; }
   .slot .hora { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 100px; }
   .slot.livre .hora { color: #166534; } .slot.ocupado .hora { color: #9b2c2c; }
@@ -527,7 +529,7 @@
 <footer class="rodape">
   <div class="rodape-in">
     <!-- Nome da ferramenta -->
-    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.2</span></span>
+    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.3</span></span>
 
     <!-- Assinatura Iolux -->
     <span class="rodape-assinatura">
@@ -575,7 +577,7 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.2",
+  versao: "1.3",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
   // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
@@ -1187,6 +1189,12 @@ function formTurma(turno, mes, acaoOk, rotuloOk, dataset, turmaAtual = "", obsAt
     <button class="btn sec peq" data-acao="voltar">Voltar</button></div>`;
 }
 
+// Professor(a) não pode estar em dois espaços ao mesmo tempo:
+// procura outra reserva dele(a) no mesmo dia, turno e horário (em qualquer espaço).
+function minhaReservaNoHorario(data, turno, aula) {
+  return S.minhas.find((r) => r.data === data && r.turno === turno && Number(r.aula) === Number(aula)) || null;
+}
+
 function podeReservarNoDia(data) {
   if (data < hojeStr()) return false;
   const [a, m, d] = data.split("-").map(Number);
@@ -1238,6 +1246,13 @@ function renderDia() {
           </div>
           ${S.editando === id ? formTurma(t.id, data.slice(0, 7), "salvar-edicao", "Salvar", `data-id="${esc(id)}"`, r.turmaId || "", r.obs || "") : ""}
         </div>`;
+      } else if (limiteSeAplica() && minhaReservaNoHorario(data, t.id, h.n)) {
+        const outra = minhaReservaNoHorario(data, t.id, h.n);
+        html += `<div class="slot conflito">
+          <span class="hora">${h.ini}–${h.fim}</span>
+          <div class="info"><span class="estado">Livre</span> · ${rotulo}
+            <small>Você já reservou <b>${esc(outra.espacoNome)}</b> neste horário${outra.turma ? " (" + esc(outra.turma) + ")" : ""}.</small></div>
+        </div>`;
       } else {
         html += `<div class="slot livre">
           <span class="hora">${h.ini}–${h.fim}</span>
@@ -1286,18 +1301,33 @@ async function reservar(turno, aula) {
   if (!turma) { toast("Selecione a turma.", "erro"); renderDia(); return; }
   const lim = CONFIG.limiteMensalPorTurma;
   const msgLimite = `Você já fez ${lim} reservas para a turma ${turma.nome} neste mês.`;
-  let vaga = null;
+  let vaga = null, travaId = null;
   if (limiteSeAplica()) {
+    const outra = minhaReservaNoHorario(data, turno, aula);
+    if (outra) {
+      toast(`Você já tem reserva neste horário: ${outra.espacoNome}${outra.turma ? " (" + outra.turma + ")" : ""}. Cancele-a antes, se quiser trocar de espaço.`, "erro");
+      S.slotAberto = null; renderDia(); return;
+    }
     if (!minhasTurmasIds().has(turma.id)) { toast("Essa turma não está vinculada a você.", "erro"); renderDia(); return; }
     if (usosDaTurma(turma.id, mes) >= lim) { toast(msgLimite, "erro"); renderDia(); return; }
     vaga = await escolherVaga(turma.id, mes);
     if (!vaga) { toast(msgLimite, "erro"); renderDia(); return; }
+    travaId = travaIdDe(S.user.uid, data, turno, aula);
+    if (!(await liberarTravaSolta(travaId))) {
+      toast("Você já tem uma reserva neste horário em outro espaço.", "erro");
+      S.slotAberto = null; renderDia(); return;
+    }
   }
   try {
     await runTransaction(db, async (tx) => {
       const ref = doc(db, "reservas", id);
       const atual = await tx.get(ref);
       if (atual.exists()) throw new Error("OCUPADO");
+      // Leituras antes das gravações (exigência das transações do Firestore)
+      const refVaga = vaga ? doc(db, "vagas", vaga.id) : null;
+      const refTrava = travaId ? doc(db, "travasHorario", travaId) : null;
+      if (refVaga && (await tx.get(refVaga)).exists()) throw new Error("VAGA");
+      if (refTrava && (await tx.get(refTrava)).exists()) throw new Error("HORARIO");
       const dados = {
         espacoId: esp.id, espacoNome: esp.nome, data, mes,
         turno, aula, uid: S.user.uid, professorNome: S.perfil.nome,
@@ -1307,10 +1337,14 @@ async function reservar(turno, aula) {
       if (vaga) {
         // Cada reserva de professor(a) ocupa uma das vagas numeradas (1 a 4) da turma no mês.
         // As regras do Firebase só aceitam a reserva junto com uma vaga livre.
-        const refVaga = doc(db, "vagas", vaga.id);
-        if ((await tx.get(refVaga)).exists()) throw new Error("VAGA");
         tx.set(refVaga, { uid: S.user.uid, turmaId: turma.id, mes, k: vaga.k, reservaId: id, criadoEm: serverTimestamp() });
         dados.vaga = vaga.k; dados.vagaId = vaga.id;
+      }
+      if (refTrava) {
+        // Trava de horário: as regras só aceitam a reserva do(a) professor(a) junto com ela,
+        // e o ID fixo impede duas reservas dele(a) no mesmo dia, turno e horário.
+        tx.set(refTrava, { uid: S.user.uid, data, turno, aula, reservaId: id, criadoEm: serverTimestamp() });
+        dados.travaId = travaId;
       }
       tx.set(ref, dados);
     });
@@ -1318,7 +1352,8 @@ async function reservar(turno, aula) {
     toast("Reserva confirmada!", "ok");
   } catch (e) {
     toast(e.message === "OCUPADO" ? "Esse horário acabou de ser reservado por outra pessoa."
-      : e.message === "VAGA" ? "Não foi possível confirmar agora. Tente de novo." : traduzErro(e), "erro");
+      : e.message === "VAGA" ? "Não foi possível confirmar agora. Tente de novo."
+      : e.message === "HORARIO" ? "Você já tem uma reserva neste horário em outro espaço." : traduzErro(e), "erro");
   }
   renderDia();
 }
@@ -1339,6 +1374,19 @@ async function escolherVaga(turmaId, mes) {
   return null;
 }
 
+const travaIdDe = (uid, data, turno, aula) => `${uid}_${data}_${turno}_${aula}`;
+// Confere a trava do horário. Se ela sobrou de uma reserva que não existe mais, apaga.
+// Devolve false se o horário está mesmo ocupado por outra reserva do(a) professor(a).
+async function liberarTravaSolta(travaId) {
+  try {
+    const snap = await getDoc(doc(db, "travasHorario", travaId));
+    if (!snap.exists()) return true;
+    if (S.minhas.some((r) => r.id === snap.data().reservaId)) return false;
+    await deleteDoc(doc(db, "travasHorario", travaId));
+    return true;
+  } catch (_) { return true; } // a transação confere de novo
+}
+
 async function cancelarReserva(id) {
   const r = S.reservas.get(id) || S.minhas.find((x) => x.id === id);
   if (!r) return;
@@ -1350,6 +1398,7 @@ async function cancelarReserva(id) {
     const lote = writeBatch(db);
     lote.delete(doc(db, "reservas", id));
     if (r.vagaId) lote.delete(doc(db, "vagas", r.vagaId));
+    if (r.travaId) lote.delete(doc(db, "travasHorario", r.travaId));
     await lote.commit();
     toast("Reserva cancelada.", "ok");
   } catch (e) { toast(traduzErro(e), "erro"); }
