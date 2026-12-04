@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  Iolux — arquitetura de ideias para a educação
+  © 2026 Luana Dias. Todos os direitos reservados.
+  Projeto: Agendamento de Espaços · Versão 1.1
+-->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -47,7 +52,24 @@
   .abas-login button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--cinza); }
   .abas-login button.ativa { background: #fff; color: var(--texto); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .cartao form .btn { width: 100%; margin-top: 18px; padding: 11px; }
-  .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--azul); color: #fff; display: grid; place-items: center; font-size: 22px; margin-bottom: 14px; }
+  /* Ilustração do topo (calendário animado) */
+  .marca { width: 68px; height: 68px; display: block; margin-bottom: 14px; overflow: visible; }
+  .marca .flutua { animation: flutua 5s ease-in-out infinite; transform-origin: 32px 34px; }
+  .marca .check { stroke-dasharray: 34; stroke-dashoffset: 34; animation: check 4.5s ease-in-out infinite; }
+  .marca .brilho { animation: brilho 4.5s ease-in-out infinite; transform-origin: 54px 12px; }
+  .marca .cel { animation: cel 4.5s ease-in-out infinite; }
+  .marca .cel:nth-of-type(2) { animation-delay: .15s; } .marca .cel:nth-of-type(3) { animation-delay: .3s; }
+  .marca .cel:nth-of-type(4) { animation-delay: .45s; } .marca .cel:nth-of-type(5) { animation-delay: .6s; }
+  @keyframes flutua { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+  @keyframes check { 0%, 18% { stroke-dashoffset: 34; } 38%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 34; } }
+  @keyframes brilho { 0%, 30% { transform: scale(0); opacity: 0; } 42% { transform: scale(1.15); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(0); opacity: 0; } }
+  @keyframes cel { 0%, 100% { opacity: .35; } 20% { opacity: .7; } }
+  .marca-mini { width: 30px; height: 30px; flex-shrink: 0; }
+  .marca.centro { margin: 0 auto 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .marca .flutua, .marca .brilho, .marca .cel { animation: none; }
+    .marca .check { animation: none; stroke-dashoffset: 0; }
+  }
 
   /* ---------- Topo e abas ---------- */
   header.topo { background: var(--branco); border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 10; }
@@ -143,10 +165,35 @@
   body { min-height: 100vh; display: flex; flex-direction: column; }
   #tela-principal { flex: 1; }
   .tela-centro { min-height: auto; flex: 1; }
-  .rodape { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center;
-    padding: 18px 16px 22px; font-size: 13px; color: var(--cinza); }
-  .rodape b { color: var(--texto); }
-  .rodape-icone { width: 16px; height: 16px; flex-shrink: 0; }
+  .rodape { background: #fff; border-top: 1px solid #e2e8f0; margin-top: 32px; padding: 20px 0; }
+  .rodape-in { max-width: 1100px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 12px; color: #64748b; }
+  .rodape-nome { font-weight: 600; color: #0B2A5B; letter-spacing: .05em; }
+  .rodape-versao { margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #1D4ED8;
+    background: #eaf1fc; border-radius: 99px; padding: 2px 8px; vertical-align: 1px; }
+  .rodape-assinatura { display: flex; align-items: center; gap: 8px; }
+  .rodape-assinatura b { font-weight: 600; color: #0B2A5B; }
+  .rodape-assinatura .ponto { opacity: .6; }
+  .rodape-icone { width: 18px; height: 18px; flex-shrink: 0; }
+  @media (max-width: 640px) { .rodape-in { flex-direction: column; text-align: center; } }
+
+  /* ---------- Professores × turmas ---------- */
+  .prof { border: 1px solid var(--borda); border-radius: 10px; margin-bottom: 8px; background: #fff; }
+  .prof summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .prof summary::-webkit-details-marker { display: none; }
+  .prof summary::before { content: "›"; font-weight: 700; color: var(--cinza); transition: transform .15s; display: inline-block; }
+  .prof[open] summary::before { transform: rotate(90deg); }
+  .prof summary .info { flex: 1; min-width: 180px; }
+  .prof summary small { display: block; color: var(--cinza); font-size: 12.5px; }
+  .prof .qtd { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--azul-claro); color: var(--azul); }
+  .prof .qtd.zero { background: var(--vermelho-claro); color: var(--vermelho); }
+  .prof-corpo { padding: 0 14px 14px 30px; }
+  .prof-corpo h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--cinza); margin: 10px 0 6px; }
+  .tchip { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: #374151; margin: 0 6px 6px 0; }
+  .tchip:hover { border-color: #9db8e3; }
+  .tchip.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .tchip.on::before { content: "✓ "; }
+  .tchip:disabled { opacity: .5; cursor: default; }
 
   @media (max-width: 640px) {
     .dia { min-height: 62px; padding: 5px; gap: 4px; }
@@ -167,7 +214,29 @@
 <!-- =================== LOGIN / CADASTRO =================== -->
 <section id="tela-login" class="tela-centro oculto">
   <div class="cartao">
-    <div class="logo">📅</div>
+    <svg class="marca" viewBox="0 0 64 64" role="img" aria-label="Agendamento de Espaços">
+      <defs>
+        <linearGradient id="grad-marca" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+        </linearGradient>
+      </defs>
+      <g class="flutua">
+        <rect x="6" y="11" width="50" height="47" rx="13" fill="url(#grad-marca)"/>
+        <path d="M6 24 V24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#0B2A5B"/>
+        <rect x="17" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <rect x="39" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <g fill="#fff">
+          <rect class="cel" x="14" y="30" width="8" height="7" rx="2" opacity=".35"/>
+          <rect class="cel" x="27" y="30" width="8" height="7" rx="2" opacity=".35"/>
+          <rect class="cel" x="40" y="30" width="8" height="7" rx="2" opacity=".35"/>
+          <rect class="cel" x="14" y="42" width="8" height="7" rx="2" opacity=".35"/>
+          <rect class="cel" x="27" y="42" width="8" height="7" rx="2" opacity=".35"/>
+        </g>
+        <circle cx="44" cy="45.5" r="8.5" fill="#fff"/>
+        <path class="check" d="M39.5 45.8 l3.2 3.2 l6 -6.4" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path class="brilho" d="M54 4 l1.6 5 l5 1.6 l-5 1.6 l-1.6 5 l-1.6 -5 l-5 -1.6 l5 -1.6 Z" fill="#60A5FA"/>
+    </svg>
     <h1 class="nome-escola">Agendamento de Espaços</h1>
     <p class="sub">Reserva de espaços multimídia da escola</p>
 
@@ -206,7 +275,19 @@
 <!-- =================== AGUARDANDO APROVAÇÃO =================== -->
 <section id="tela-pendente" class="tela-centro oculto">
   <div class="cartao" style="text-align:center">
-    <div class="logo" style="margin:0 auto 14px">⏳</div>
+    <svg class="marca centro" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="grad-espera" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+        </linearGradient>
+      </defs>
+      <g class="flutua">
+        <circle cx="32" cy="34" r="25" fill="url(#grad-espera)"/>
+        <circle cx="32" cy="34" r="18" fill="none" stroke="#fff" stroke-width="3" opacity=".3"/>
+        <path d="M32 21 V34 L41 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="27" y="3" width="10" height="6" rx="3" fill="#0B2A5B"/>
+      </g>
+    </svg>
     <h1>Acesso ainda não liberado</h1>
     <p class="sub" id="pendente-texto"></p>
     <button class="btn sec" id="btn-sair-pendente">Sair</button>
@@ -217,6 +298,19 @@
 <section id="tela-principal" class="oculto">
   <header class="topo">
     <div class="topo-in">
+      <svg class="marca-mini" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad-mini" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="11" width="50" height="47" rx="13" fill="url(#grad-mini)"/>
+        <path d="M6 24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#0B2A5B"/>
+        <rect x="17" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <rect x="39" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <circle cx="31" cy="41" r="10" fill="#fff"/>
+        <path d="M26 41.3 l3.6 3.6 l6.8 -7.2" fill="none" stroke="#1D4ED8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <h1 class="nome-escola">Agendamento de Espaços</h1>
       <div class="quem"><b id="quem-nome"></b><span id="quem-perfil" class="selo"></span></div>
       <button class="btn sec peq" id="btn-sair">Sair</button>
@@ -226,6 +320,7 @@
       <button data-aba="minhas">Minhas reservas</button>
       <button data-aba="espacos" class="so-admin">Espaços</button>
       <button data-aba="turmas" class="so-admin">Turmas</button>
+      <button data-aba="professores" class="so-gestor">Professores <span id="cont-sem-turma" class="contador oculto" title="Professores sem turma vinculada"></span></button>
       <button data-aba="usuarios" class="so-admin">Usuários <span id="cont-pendentes" class="contador oculto"></span></button>
     </nav>
   </header>
@@ -286,9 +381,19 @@
           <select id="turma-turno" style="width:auto;min-width:140px"></select>
           <button class="btn" type="submit">Adicionar</button>
         </form>
-        <p class="dica" style="margin-top:10px">Ao reservar, o(a) professor(a) escolhe uma turma do turno do horário. Cada professor(a) pode fazer no máximo <b id="dica-limite"></b> reservas por mês para a mesma turma.</p>
+        <p class="dica" style="margin-top:10px">Ao reservar, o(a) professor(a) só vê as turmas vinculadas a ele(a) na aba <b>Professores</b>. Cada professor(a) pode fazer no máximo <b id="dica-limite"></b> reservas por mês para a mesma turma.</p>
       </div>
       <div id="lista-turmas"></div>
+    </div>
+
+    <!-- PROFESSORES × TURMAS (supervisão e admin) -->
+    <div id="aba-professores" class="oculto">
+      <div class="painel">
+        <h2>Turmas de cada professor(a)</h2>
+        <p class="dica" style="margin:-4px 0 12px">Clique no nome para abrir e marque as turmas do(a) professor(a). Na hora de reservar, ele(a) só consegue escolher as turmas marcadas aqui, com no máximo <b id="dica-limite-prof"></b> reservas por mês em cada uma.</p>
+        <input type="text" id="busca-prof" placeholder="Buscar professor(a) pelo nome ou usuário…" autocomplete="off">
+        <div id="lista-professores" style="margin-top:12px"></div>
+      </div>
     </div>
 
     <!-- USUÁRIOS (admin) -->
@@ -303,7 +408,7 @@
           <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th></tr></thead>
           <tbody id="tabela-usuarios"></tbody>
         </table></div>
-        <p class="dica" style="margin-top:12px"><b>Administrador:</b> faz tudo (espaços, usuários e reservas). <b>Supervisão:</b> reserva, edita e cancela qualquer reserva. <b>Professor(a):</b> reserva no mês corrente e cancela as próprias reservas.</p>
+        <p class="dica" style="margin-top:12px"><b>Administrador:</b> faz tudo (espaços, usuários e reservas). <b>Supervisão:</b> reserva, edita e cancela qualquer reserva e vincula professores às turmas. <b>Professor(a):</b> reserva no mês corrente e cancela as próprias reservas.</p>
       </div>
     </div>
   </main>
@@ -323,12 +428,31 @@
   </div>
 </div>
 
+<!-- RODAPÉ -->
 <footer class="rodape">
-  <svg class="rodape-icone" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M20.24 3.76a6 6 0 0 0-8.49 0L5 10.5V19h8.5l6.74-6.76a6 6 0 0 0 0-8.48z" fill="#1f5fbf"/>
-    <path d="M16 8 3 21M17.5 15H9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-  </svg>
-  <span>Desenvolvido por <b>lolux</b> · © 2026 Luana Dias. Todos os direitos reservados.</span>
+  <div class="rodape-in">
+    <!-- Nome da ferramenta -->
+    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.1</span></span>
+
+    <!-- Assinatura Iolux -->
+    <span class="rodape-assinatura">
+      <svg class="rodape-icone" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <g transform="rotate(28 72 46)">
+          <g fill="none" stroke-linecap="round" stroke-width="11">
+            <path d="M56 50 C52 64 62 74 56 88" stroke="#60A5FA"/>
+            <path d="M86 50 C90 62 81 70 87 82" stroke="#60A5FA"/>
+            <path d="M71 51 C67 66 79 76 72 92 C68 102 74 108 72 114" stroke="#0B2A5B"/>
+          </g>
+          <path d="M44 50 C44 28 56 14 72 14 C88 14 100 28 100 50 Z" fill="#1D4ED8"/>
+        </g>
+      </svg>
+      <span>
+        Desenvolvido por <b>Iolux</b>
+        <span class="ponto">·</span>
+        &copy; 2026 Luana Dias. Todos os direitos reservados.
+      </span>
+    </span>
+  </div>
 </footer>
 
 <div id="toast" class="oculto"></div>
@@ -338,7 +462,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, serverTimestamp, runTransaction }
+  onSnapshot, serverTimestamp, runTransaction, writeBatch, arrayUnion, arrayRemove }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================================
@@ -354,6 +478,8 @@ const firebaseConfig = {
 };
 
 const CONFIG = {
+  // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
+  versao: "1.1",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno usado para transformar "nome.sobrenome" em login do Firebase.
   // Não mude depois que houver usuários cadastrados.
@@ -367,7 +493,8 @@ const CONFIG = {
     { id: "tarde", nome: "Tarde", inicio: "13:10", duracao: 50, aulas: 6, recreioApos: 3, recreioMin: 20 },
     { id: "noite", nome: "Noite", inicio: "19:00", duracao: 45, aulas: 4, recreioApos: 2, recreioMin: 20 }
   ],
-  // Máximo de reservas que um(a) professor(a) pode fazer para a mesma turma no mesmo mês
+  // Máximo de reservas que um(a) professor(a) pode fazer para a mesma turma no mesmo mês.
+  // ATENÇÃO: o mesmo número está em firestore.rules (função LIMITE). Se mudar aqui, mude lá também.
   limiteMensalPorTurma: 4,
   // Usado pelo botão "Cadastrar espaços de exemplo" quando ainda não há espaços
   espacosExemplo: ["Sala de Vídeo 2", "Anfiteatro", "Laboratório de Informática",
@@ -396,6 +523,7 @@ const SITUACOES = { aprovado: "Aprovado", pendente: "Pendente", recusado: "Recus
 
 $$(".nome-escola").forEach((el) => (el.textContent = CONFIG.nomeEscola));
 document.title = CONFIG.nomeEscola;
+$("#rodape-versao").textContent = "v" + CONFIG.versao;
 
 /* ---------- Horários ---------- */
 const paraMin = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
@@ -433,7 +561,8 @@ const USUARIO_VALIDO = /^[a-z]+\.[a-z]+\d*$/;
    ===================================================================== */
 const S = {
   user: null, perfil: null,
-  espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [],
+  espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
+  profAbertos: new Set(),
   espacoSel: null, ano: 0, mes: 0, aba: "planner",
   diaAberto: null, slotAberto: null, editando: null,
   unsubs: {}
@@ -483,8 +612,8 @@ function mostrarTela(nome) {
 function pararTudo() {
   Object.values(S.unsubs).forEach((u) => { try { u(); } catch (_) {} });
   S.unsubs = {};
-  Object.assign(S, { perfil: null, espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [],
-    espacoSel: null, diaAberto: null, slotAberto: null, editando: null });
+  Object.assign(S, { perfil: null, espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
+    profAbertos: new Set(), espacoSel: null, diaAberto: null, slotAberto: null, editando: null });
   fecharModal();
 }
 
@@ -593,7 +722,7 @@ function abrirPrincipal() {
   S.unsubs.turmas = onSnapshot(collection(db, "turmas"), (snap) => {
     S.turmas = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }));
-    renderTurmasAdmin();
+    renderTurmasAdmin(); renderProfessores(); renderMinhas();
     if (S.diaAberto) renderDia();
   }, (e) => toast(traduzErro(e), "erro"));
 
@@ -604,11 +733,28 @@ function abrirPrincipal() {
     renderMinhas();
   }, (e) => toast(traduzErro(e), "erro"));
 
-  if (ehAdmin()) {
+  // Perfil ao vivo: quando a supervisão vincula turmas, o professor vê na hora, sem sair e entrar.
+  S.unsubs.perfil = onSnapshot(doc(db, "usuarios", S.user.uid), (snap) => {
+    if (!snap.exists()) { iniciarSessao(S.user); return; }
+    const d = snap.data();
+    if (d.status !== "aprovado" || d.role !== S.perfil.role) { iniciarSessao(S.user); return; }
+    S.perfil = { uid: S.user.uid, ...d };
+    renderMinhas();
+    if (S.diaAberto) renderDia();
+  }, () => {});
+
+  if (limiteSeAplica()) {
+    S.unsubs.vagas = onSnapshot(query(collection(db, "vagas"), where("uid", "==", S.user.uid)), (snap) => {
+      S.vagas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }, (e) => toast(traduzErro(e), "erro"));
+  }
+
+  if (ehGestor()) {
     S.unsubs.usuarios = onSnapshot(collection(db, "usuarios"), (snap) => {
       S.usuarios = snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
         .sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR"));
-      renderUsuarios();
+      if (ehAdmin()) renderUsuarios();
+      renderProfessores();
     }, (e) => toast(traduzErro(e), "erro"));
   }
 }
@@ -633,7 +779,7 @@ $("#abas").onclick = (e) => {
 function trocarAba(aba) {
   S.aba = aba;
   $$("#abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === aba));
-  ["planner", "minhas", "espacos", "turmas", "usuarios"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
+  ["planner", "minhas", "espacos", "turmas", "professores", "usuarios"].forEach((a) => $("#aba-" + a).classList.toggle("oculto", a !== aba));
 }
 
 /* =====================================================================
@@ -738,8 +884,17 @@ $("#modal-espaco").onchange = (e) => {
 };
 
 /* ---------- Turmas e limite mensal ---------- */
-const turmasDoTurno = (turno) => S.turmas.filter((t) => t.turno === turno && t.ativo !== false);
 const limiteSeAplica = () => S.perfil?.role === "professor";
+// Turmas vinculadas ao(à) professor(a) logado(a) pela supervisão
+const minhasTurmasIds = () => new Set(S.perfil?.turmas || []);
+// Professor(a) só vê as turmas vinculadas; supervisão e administrador veem todas
+const turmasDoTurno = (turno) => {
+  const lista = S.turmas.filter((t) => t.turno === turno && t.ativo !== false);
+  if (!limiteSeAplica()) return lista;
+  const minhas = minhasTurmasIds();
+  return lista.filter((t) => minhas.has(t.id));
+};
+const vagaIdDe = (uid, turmaId, mes, k) => `${uid}_${turmaId}_${mes}_${k}`;
 function usosDaTurma(turmaId, mes) {
   return S.minhas.filter((r) => r.turmaId === turmaId && r.mes === mes).length;
 }
@@ -755,7 +910,10 @@ function opcoesTurma(turno, mes, selecionada = "") {
 }
 function formTurma(turno, mes, acaoOk, rotuloOk, dataset, turmaAtual = "", obsAtual = "") {
   if (!turmasDoTurno(turno).length) {
-    return `<div class="form-inline"><div class="msg erro" style="margin:0;flex:1">Nenhuma turma cadastrada para o turno da ${esc(nomeTurno(turno).toLowerCase())}. Peça ao administrador para cadastrar.</div>
+    const texto = limiteSeAplica()
+      ? `Você não tem turma vinculada no turno da ${esc(nomeTurno(turno).toLowerCase())}. Procure a supervisão para vincular suas turmas.`
+      : `Nenhuma turma cadastrada para o turno da ${esc(nomeTurno(turno).toLowerCase())}. Peça ao administrador para cadastrar.`;
+    return `<div class="form-inline"><div class="msg erro" style="margin:0;flex:1">${texto}</div>
       <button class="btn sec peq" data-acao="voltar">Voltar</button></div>`;
   }
   return `<div class="form-inline">
@@ -862,28 +1020,59 @@ async function reservar(turno, aula) {
   const turma = S.turmas.find((t) => t.id === $("#sel-turma")?.value);
   const obs = ($("#inp-obs")?.value || "").trim().slice(0, 60);
   if (!turma) { toast("Selecione a turma.", "erro"); renderDia(); return; }
-  if (limiteSeAplica() && usosDaTurma(turma.id, mes) >= CONFIG.limiteMensalPorTurma) {
-    toast(`Você já fez ${CONFIG.limiteMensalPorTurma} reservas para a turma ${turma.nome} neste mês.`, "erro");
-    renderDia(); return;
+  const lim = CONFIG.limiteMensalPorTurma;
+  const msgLimite = `Você já fez ${lim} reservas para a turma ${turma.nome} neste mês.`;
+  let vaga = null;
+  if (limiteSeAplica()) {
+    if (!minhasTurmasIds().has(turma.id)) { toast("Essa turma não está vinculada a você.", "erro"); renderDia(); return; }
+    if (usosDaTurma(turma.id, mes) >= lim) { toast(msgLimite, "erro"); renderDia(); return; }
+    vaga = await escolherVaga(turma.id, mes);
+    if (!vaga) { toast(msgLimite, "erro"); renderDia(); return; }
   }
   try {
     await runTransaction(db, async (tx) => {
       const ref = doc(db, "reservas", id);
       const atual = await tx.get(ref);
       if (atual.exists()) throw new Error("OCUPADO");
-      tx.set(ref, {
+      const dados = {
         espacoId: esp.id, espacoNome: esp.nome, data, mes,
         turno, aula, uid: S.user.uid, professorNome: S.perfil.nome,
         turmaId: turma.id, turma: turma.nome, obs,
         criadoEm: serverTimestamp()
-      });
+      };
+      if (vaga) {
+        // Cada reserva de professor(a) ocupa uma das vagas numeradas (1 a 4) da turma no mês.
+        // As regras do Firebase só aceitam a reserva junto com uma vaga livre.
+        const refVaga = doc(db, "vagas", vaga.id);
+        if ((await tx.get(refVaga)).exists()) throw new Error("VAGA");
+        tx.set(refVaga, { uid: S.user.uid, turmaId: turma.id, mes, k: vaga.k, reservaId: id, criadoEm: serverTimestamp() });
+        dados.vaga = vaga.k; dados.vagaId = vaga.id;
+      }
+      tx.set(ref, dados);
     });
     S.slotAberto = null;
     toast("Reserva confirmada!", "ok");
   } catch (e) {
-    toast(e.message === "OCUPADO" ? "Esse horário acabou de ser reservado por outra pessoa." : traduzErro(e), "erro");
+    toast(e.message === "OCUPADO" ? "Esse horário acabou de ser reservado por outra pessoa."
+      : e.message === "VAGA" ? "Não foi possível confirmar agora. Tente de novo." : traduzErro(e), "erro");
   }
   renderDia();
+}
+
+// Escolhe a primeira vaga livre (1 a 4) do(a) professor(a) para a turma no mês.
+// Antes, libera vagas "soltas" (de reservas que não existem mais).
+async function escolherVaga(turmaId, mes) {
+  const minhasReservas = new Set(S.minhas.map((r) => r.id));
+  const daTurma = S.vagas.filter((v) => v.turmaId === turmaId && v.mes === mes);
+  const liberadas = new Set();
+  for (const v of daTurma.filter((v) => !minhasReservas.has(v.reservaId))) {
+    try { await deleteDoc(doc(db, "vagas", v.id)); liberadas.add(v.id); } catch (_) {}
+  }
+  const usadas = new Set(daTurma.filter((v) => !liberadas.has(v.id)).map((v) => v.k));
+  for (let k = 1; k <= CONFIG.limiteMensalPorTurma; k++) {
+    if (!usadas.has(k)) return { k, id: vagaIdDe(S.user.uid, turmaId, mes, k) };
+  }
+  return null;
 }
 
 async function cancelarReserva(id) {
@@ -892,16 +1081,33 @@ async function cancelarReserva(id) {
   const h = horarioDe(r.turno, r.aula);
   const dono = r.uid === S.user.uid ? "sua reserva" : `a reserva de ${r.professorNome}`;
   if (!confirm(`Cancelar ${dono}?\n\n${r.espacoNome}\n${formatarData(r.data)} · ${nomeTurno(r.turno)} · ${r.aula}º horário (${h?.ini}–${h?.fim})`)) return;
-  try { await deleteDoc(doc(db, "reservas", id)); toast("Reserva cancelada.", "ok"); }
-  catch (e) { toast(traduzErro(e), "erro"); }
+  try {
+    // Cancela a reserva e libera a vaga da turma no mesmo envio
+    const lote = writeBatch(db);
+    lote.delete(doc(db, "reservas", id));
+    if (r.vagaId) lote.delete(doc(db, "vagas", r.vagaId));
+    await lote.commit();
+    toast("Reserva cancelada.", "ok");
+  } catch (e) { toast(traduzErro(e), "erro"); }
 }
 
 async function salvarEdicao(id) {
   const turma = S.turmas.find((t) => t.id === $("#sel-turma")?.value);
   const obs = ($("#inp-obs")?.value || "").trim().slice(0, 60);
   if (!turma) { toast("Selecione a turma.", "erro"); renderDia(); return; }
-  try { await updateDoc(doc(db, "reservas", id), { turmaId: turma.id, turma: turma.nome, obs }); S.editando = null; toast("Reserva atualizada.", "ok"); }
-  catch (e) { toast(traduzErro(e), "erro"); }
+  const r = S.reservas.get(id);
+  try {
+    const lote = writeBatch(db);
+    const mudancas = { turmaId: turma.id, turma: turma.nome, obs };
+    // Se a supervisão trocar a turma, a vaga da turma antiga é liberada
+    if (r?.vagaId && r.turmaId !== turma.id) {
+      mudancas.vaga = null; mudancas.vagaId = null;
+      lote.delete(doc(db, "vagas", r.vagaId));
+    }
+    lote.update(doc(db, "reservas", id), mudancas);
+    await lote.commit();
+    S.editando = null; toast("Reserva atualizada.", "ok");
+  } catch (e) { toast(traduzErro(e), "erro"); }
   renderDia();
 }
 
@@ -920,16 +1126,16 @@ function renderMinhas() {
   const box = $("#lista-minhas");
   let topo = "";
   if (limiteSeAplica()) {
-    const mes = mesAtualStr(), cont = {};
-    S.minhas.filter((r) => r.mes === mes && r.turmaId).forEach((r) => {
-      cont[r.turmaId] = cont[r.turmaId] || { nome: r.turma, n: 0 };
-      cont[r.turmaId].n++;
-    });
-    const itens = Object.values(cont).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }));
-    const lim = CONFIG.limiteMensalPorTurma;
-    topo = `<div class="msg ${itens.some((i) => i.n >= lim) ? "erro" : "ok"}" style="margin:0 0 12px">
-      <b>Uso em ${MESES[Number(mes.slice(5)) - 1]}</b> (máximo ${lim} reservas por turma): `
-      + (itens.length ? itens.map((i) => `${esc(i.nome)} ${i.n}/${lim}`).join(" · ") : "nenhuma reserva ainda.") + `</div>`;
+    const mes = mesAtualStr(), lim = CONFIG.limiteMensalPorTurma;
+    const ids = minhasTurmasIds();
+    const itens = S.turmas.filter((t) => ids.has(t.id) && t.ativo !== false)
+      .sort((a, b) => ORDEM_TURNO[a.turno] - ORDEM_TURNO[b.turno] || a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }))
+      .map((t) => ({ nome: t.nome, n: usosDaTurma(t.id, mes) }));
+    topo = itens.length
+      ? `<div class="msg ${itens.some((i) => i.n >= lim) ? "erro" : "ok"}" style="margin:0 0 12px">
+          <b>Suas turmas em ${MESES[Number(mes.slice(5)) - 1]}</b> (máximo ${lim} reservas por turma): `
+        + itens.map((i) => `${esc(i.nome)} ${i.n}/${lim}`).join(" · ") + `</div>`
+      : `<div class="msg erro" style="margin:0 0 12px">Você ainda não tem turmas vinculadas. Procure a supervisão para poder reservar.</div>`;
   }
   if (!lista.length) { box.innerHTML = topo + `<p class="vazio-info">Você não tem reservas futuras. Use o <b>Planner</b> para reservar.</p>`; return; }
   box.innerHTML = topo + lista.map((r) => {
@@ -1042,6 +1248,69 @@ $("#lista-turmas").onclick = async (e) => {
       if (confirm(`Excluir a turma "${t.nome}"?\n\nAs reservas já feitas continuam registradas. No fim do ano, prefira "Desativar".`)) await deleteDoc(ref);
     }
   } catch (err) { toast(traduzErro(err), "erro"); }
+};
+
+/* =====================================================================
+   PROFESSORES × TURMAS (SUPERVISÃO E ADMIN)
+   ===================================================================== */
+$("#dica-limite-prof").textContent = CONFIG.limiteMensalPorTurma;
+
+function renderProfessores() {
+  if (!ehGestor()) return;
+  const profs = S.usuarios.filter((u) => u.role === "professor" && ["aprovado", "pendente"].includes(u.status));
+  const ativas = S.turmas.filter((t) => t.ativo !== false);
+  const ativasIds = new Set(ativas.map((t) => t.id));
+  const nVinc = (u) => (u.turmas || []).filter((id) => ativasIds.has(id)).length;
+
+  const semTurma = profs.filter((u) => u.status === "aprovado" && !nVinc(u)).length;
+  const cont = $("#cont-sem-turma");
+  cont.textContent = semTurma;
+  cont.classList.toggle("oculto", !semTurma);
+
+  const busca = normUsuario($("#busca-prof").value || "");
+  const lista = profs.filter((u) => !busca || normUsuario(u.nome || "").includes(busca) || (u.usuario || "").includes(busca));
+  const box = $("#lista-professores");
+  if (!profs.length) { box.innerHTML = `<p class="vazio-info">Nenhum(a) professor(a) cadastrado(a) ainda.</p>`; return; }
+  if (!ativas.length) { box.innerHTML = `<p class="vazio-info">Nenhuma turma cadastrada. O administrador cadastra as turmas na aba <b>Turmas</b>.</p>`; return; }
+  if (!lista.length) { box.innerHTML = `<p class="vazio-info">Ninguém encontrado com essa busca.</p>`; return; }
+
+  box.innerHTML = lista.map((u) => {
+    const vinc = new Set(u.turmas || []);
+    const n = nVinc(u);
+    const nomesVinc = ativas.filter((t) => vinc.has(t.id)).map((t) => t.nome);
+    const grupos = CONFIG.turnos.map((tn) => {
+      const ts = ativas.filter((t) => t.turno === tn.id);
+      if (!ts.length) return "";
+      return `<h4>${esc(tn.nome)}</h4>` + ts.map((t) =>
+        `<button type="button" class="tchip ${vinc.has(t.id) ? "on" : ""}" data-prof="${esc(u.uid)}" data-turma="${esc(t.id)}">${esc(t.nome)}</button>`).join("");
+    }).join("");
+    return `<details class="prof" data-uid="${esc(u.uid)}" ${S.profAbertos.has(u.uid) ? "open" : ""}>
+      <summary>
+        <div class="info"><b>${esc(u.nome)}</b>
+          <small>${esc(u.usuario)}${u.status === "pendente" ? " · aguardando aprovação" : ""}${nomesVinc.length ? " · " + nomesVinc.map(esc).join(", ") : ""}</small></div>
+        <span class="qtd ${n ? "" : "zero"}">${n ? n + (n === 1 ? " turma" : " turmas") : "sem turma"}</span>
+      </summary>
+      <div class="prof-corpo">${grupos}</div>
+    </details>`;
+  }).join("");
+}
+
+$("#busca-prof").oninput = () => renderProfessores();
+$("#lista-professores").addEventListener("toggle", (e) => {
+  const d = e.target.closest?.("details.prof");
+  if (!d) return;
+  if (d.open) S.profAbertos.add(d.dataset.uid); else S.profAbertos.delete(d.dataset.uid);
+}, true);
+$("#lista-professores").onclick = async (e) => {
+  const b = e.target.closest(".tchip");
+  if (!b) return;
+  const u = S.usuarios.find((x) => x.uid === b.dataset.prof);
+  if (!u) return;
+  const ligar = !(u.turmas || []).includes(b.dataset.turma);
+  b.disabled = true;
+  try {
+    await updateDoc(doc(db, "usuarios", u.uid), { turmas: ligar ? arrayUnion(b.dataset.turma) : arrayRemove(b.dataset.turma) });
+  } catch (err) { toast(traduzErro(err), "erro"); b.disabled = false; }
 };
 
 /* =====================================================================
