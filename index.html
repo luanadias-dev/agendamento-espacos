@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.4
+  Projeto: Agendamento de Espaços · Versão 1.5
 -->
 <html lang="pt-BR">
 <head>
@@ -527,10 +527,11 @@
       <div class="painel">
         <h2>Todos os usuários</h2>
         <div class="tabela-wrap"><table>
-          <thead><tr><th>Nome</th><th>E-mail / usuário</th><th>MASP</th><th>Perfil</th><th>Situação</th></tr></thead>
+          <thead><tr><th>Nome</th><th>E-mail / usuário</th><th>MASP</th><th>Perfil</th><th>Situação</th><th></th></tr></thead>
           <tbody id="tabela-usuarios"></tbody>
         </table></div>
         <p class="dica" style="margin-top:12px">Quem aparece só com o usuário antigo (nome.sobrenome) ainda não atualizou o acesso para e-mail e senha própria. Isso é pedido no próximo login.</p>
+        <p class="dica" style="margin-top:6px"><b>Excluir:</b> apaga o cadastro, libera o MASP e cancela as reservas de hoje em diante (as passadas ficam no histórico). O e-mail da pessoa só pode ser usado num novo cadastro depois que a conta de login for apagada no console do Firebase (Authentication).</p>
         <p class="dica" style="margin-top:6px"><b>Administrador:</b> faz tudo (espaços, usuários e reservas). <b>Supervisão:</b> reserva, edita e cancela qualquer reserva e vincula professores às turmas. <b>Professor(a):</b> reserva no mês corrente e cancela as próprias reservas.</p>
       </div>
     </div>
@@ -581,7 +582,7 @@
 <footer class="rodape">
   <div class="rodape-in">
     <!-- Nome da ferramenta -->
-    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.4</span></span>
+    <span class="rodape-nome">AGENDAMENTO DE ESPAÇOS <span class="rodape-versao" id="rodape-versao">v1.5</span></span>
 
     <!-- Assinatura Iolux -->
     <span class="rodape-assinatura">
@@ -612,7 +613,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWith
   sendPasswordResetEmail, sendEmailVerification, updatePassword, verifyBeforeUpdateEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, serverTimestamp, runTransaction, writeBatch, arrayUnion, arrayRemove }
+  onSnapshot, serverTimestamp, runTransaction, writeBatch, arrayUnion, arrayRemove, getDocs }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================================
@@ -629,7 +630,7 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.4",
+  versao: "1.5",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
   // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
@@ -1922,7 +1923,8 @@ function renderUsuarios() {
     const login = u.email && !ehContaAntiga({ email: u.email }) ? u.email : (u.usuario || "");
     return `<tr><td>${esc(u.nome)}${eu ? " <small>(você)</small>" : ""}</td><td>${esc(login)}</td><td>${esc(u.masp || "—")}</td>
       <td><select data-campo="role" data-id="${esc(u.uid)}" ${eu ? "disabled" : ""}>${opt(PERFIS, u.role)}</select></td>
-      <td><select data-campo="status" data-id="${esc(u.uid)}" ${eu ? "disabled" : ""}>${opt(SITUACOES, u.status)}</select></td></tr>`;
+      <td><select data-campo="status" data-id="${esc(u.uid)}" ${eu ? "disabled" : ""}>${opt(SITUACOES, u.status)}</select></td>
+      <td>${eu ? "" : `<button class="btn vermelho peq" data-excluir="${esc(u.uid)}">Excluir</button>`}</td></tr>`;
   }).join("");
 }
 $("#lista-pendentes").onclick = async (e) => {
@@ -1934,6 +1936,47 @@ $("#lista-pendentes").onclick = async (e) => {
     toast(b.dataset.usr === "aprovar" ? "Cadastro aprovado!" : "Cadastro recusado.", "ok");
   } catch (err) { toast(traduzErro(err), "erro"); b.disabled = false; }
 };
+$("#tabela-usuarios").onclick = async (e) => {
+  const b = e.target.closest("[data-excluir]");
+  if (!b) return;
+  const conta = S.usuarios.find((u) => u.uid === b.dataset.excluir);
+  if (!conta || conta.uid === S.user.uid) return;
+  if (!confirm(`Excluir o cadastro de ${conta.nome}${conta.email ? " (" + conta.email + ")" : ""}?\n\n` +
+    `• A pessoa perde o acesso ao sistema.\n• O MASP fica livre para um novo cadastro.\n` +
+    `• As reservas de hoje em diante são canceladas. As passadas ficam no histórico.\n\nNão dá para desfazer.`)) return;
+  b.disabled = true;
+  try { await excluirCadastro(conta); }
+  catch (err) { toast(traduzErro(err), "erro"); b.disabled = false; }
+};
+// Exclusão feita pelo administrador. A conta de login (Authentication) continua existindo:
+// no plano gratuito, só o console do Firebase consegue apagá-la.
+async function excluirCadastro(conta) {
+  const hoje = hojeStr();
+  // 1. Reservas de hoje em diante, com as vagas e travas delas
+  const snap = await getDocs(query(collection(db, "reservas"), where("uid", "==", conta.uid)));
+  const futuras = snap.docs.filter((d) => (d.data().data || "") >= hoje);
+  for (let i = 0; i < futuras.length; i += 150) {
+    const lote = writeBatch(db);
+    for (const d of futuras.slice(i, i + 150)) {
+      const r = d.data();
+      lote.delete(d.ref);
+      if (r.vagaId) lote.delete(doc(db, "vagas", r.vagaId));
+      if (r.travaId) lote.delete(doc(db, "travasHorario", r.travaId));
+    }
+    await lote.commit();
+  }
+  // 2. Libera o MASP
+  if (conta.masp && S.maspUsados.get(conta.masp) === conta.uid) await deleteDoc(doc(db, "maspUsados", conta.masp));
+  // 3. Apaga o perfil. Se as regras do Firestore ainda não permitirem, a conta fica bloqueada
+  try {
+    await deleteDoc(doc(db, "usuarios", conta.uid));
+    toast(`Cadastro excluído${futuras.length ? ` (${futuras.length} reserva(s) cancelada(s))` : ""}.`, "ok");
+  } catch (err) {
+    if (err?.code !== "permission-denied") throw err;
+    await updateDoc(doc(db, "usuarios", conta.uid), { status: "bloqueado", masp: null, chave: null });
+    toast("Reservas canceladas e MASP liberado. A conta ficou bloqueada (as regras do Firestore ainda não permitem apagar o perfil).", "ok");
+  }
+}
 $("#tabela-usuarios").onchange = async (e) => {
   const s = e.target.closest("select[data-campo]");
   if (!s) return;

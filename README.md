@@ -18,6 +18,11 @@ Página única hospedada no GitHub Pages, com login e dados no Firebase.
 - Login com **e-mail e senha**. O link *Esqueci minha senha* envia um e-mail para criar uma nova senha.
 - **Contas antigas** (usuário `nome.sobrenome` + MASP) continuam entrando do jeito antigo uma última vez: o sistema pede o e-mail e uma nova senha, confere o MASP na lista (professores) e envia um link de confirmação. Depois disso, o login passa a ser o e-mail.
 
+## Excluir cadastro (versão 1.5)
+- Na aba **Usuários**, o administrador usa o botão *Excluir*: o perfil é apagado, o MASP fica livre e as reservas de hoje em diante são canceladas (com as vagas e travas). As reservas passadas ficam no histórico.
+- A conta de login (Firebase Authentication) continua existindo, porque no plano gratuito só o console do Firebase pode apagá-la. Ela só atrapalha se a pessoa quiser se cadastrar de novo com o mesmo e-mail: nesse caso, apague-a em Firebase › Authentication › Usuários.
+- Se as regras do Firestore não permitirem apagar o perfil, a conta fica **bloqueada** (mesmo efeito de *Liberar MASP*).
+
 ## Horários (configuráveis em `CONFIG` no index.html)
 - **Manhã:** 6 aulas de 50 min a partir das 07:00, recreio 09:30–09:50
 - **Tarde:** 6 aulas de 50 min a partir das 13:10, recreio 15:40–16:00
