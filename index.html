@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.6
+  Projeto: Agendamento de Espaços · Versão 1.7
 -->
 <html lang="pt-BR">
 <head>
@@ -236,6 +236,8 @@
   .sem-tabela tbody th.esp { text-transform: none; letter-spacing: 0; color: var(--texto); }
   .sem-item { display: block; width: 100%; text-align: left; border: 1px solid var(--vermelho-borda); background: var(--vermelho-claro); border-radius: 8px; padding: 5px 7px; margin-bottom: 5px; cursor: pointer; font: inherit; color: var(--texto); }
   .sem-item:hover { border-color: var(--vermelho); }
+  .sem-item.so-ver { cursor: default; } .sem-item.so-ver:hover { border-color: var(--vermelho-borda); }
+  a.btn { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
   .sem-item b { color: #a3364a; font-variant-numeric: tabular-nums; }
   .sem-item small { display: block; color: var(--cinza); font-size: 12px; }
   .sem-vazio { color: #d6c6b6; }
@@ -309,6 +311,7 @@
       <input type="password" id="login-senha" autocomplete="current-password" required>
       <button class="btn" type="submit">Entrar</button>
       <div style="text-align:center;margin-top:8px"><button type="button" class="btn link" id="btn-esqueci">Esqueci minha senha</button></div>
+      <div style="text-align:center;margin-top:4px"><a class="btn link link-calendario" target="_blank" rel="noopener">📅 Ver o Calendário Escolar</a></div>
       <div id="login-msg"></div>
     </form>
 
@@ -430,12 +433,13 @@
       </svg>
       <h1 class="nome-escola">Agendamento de Espaços</h1>
       <div class="quem"><b id="quem-nome"></b><span id="quem-perfil" class="selo"></span></div>
+      <a class="btn sec peq link-calendario" target="_blank" rel="noopener" title="Abrir o Calendário Escolar">📅 Calendário Escolar</a>
       <button class="btn sec peq" id="btn-sair">Sair</button>
     </div>
     <nav class="abas" id="abas">
       <button data-aba="planner" class="ativa">Planner</button>
       <button data-aba="minhas">Minhas reservas</button>
-      <button data-aba="semana" class="so-gestor">Semana</button>
+      <button data-aba="semana">Semana</button>
       <button data-aba="espacos" class="so-admin">Espaços</button>
       <button data-aba="turmas" class="so-admin">Turmas</button>
       <button data-aba="professores" class="so-gestor">Professores <span id="cont-sem-turma" class="contador oculto" title="Professores sem turma vinculada"></span></button>
@@ -491,7 +495,7 @@
         </div>
         <div class="sem-tabela-box" id="sem-tabela"></div>
         <p class="sem-total" id="sem-total"></p>
-        <p class="dica sem-nao-imprime" style="margin-top:6px">Clique em uma reserva para abrir o dia e editar ou cancelar.</p>
+        <p class="dica sem-nao-imprime" style="margin-top:6px" id="sem-dica"></p>
       </div>
     </div>
 
@@ -646,7 +650,9 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.6",
+  versao: "1.7",
+  // Botão "Calendário Escolar" no topo e na tela de entrada
+  linkCalendario: "https://luanadias-dev.github.io/calendario-escolar/",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
   // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
@@ -738,6 +744,8 @@ function chaveNome(nome) {
 /* =====================================================================
    ESTADO
    ===================================================================== */
+document.querySelectorAll(".link-calendario").forEach((a) => { a.href = CONFIG.linkCalendario; });
+
 const S = {
   user: null, perfil: null,
   espacos: [], turmas: [], reservas: new Map(), minhas: [], usuarios: [], vagas: [],
@@ -1227,7 +1235,6 @@ function diasDaSemana() {
 }
 
 function abrirSemana() {
-  if (!ehGestor()) return;
   if (!S.semanaTurno) S.semanaTurno = turnoAgora();
   if (!S.semanaIni) { S.semanaIni = segundaDaSemana(); assinarSemana(); }
   else renderSemana();
@@ -1259,7 +1266,12 @@ $("#chips-turno").onclick = (e) => {
 };
 
 function renderSemana() {
-  if (!S.semanaIni || !ehGestor()) return;
+  if (!S.semanaIni) return;
+  // Professores só visualizam; a gestão clica na reserva para editar ou cancelar
+  const podeEditar = ehGestor();
+  $("#sem-dica").textContent = podeEditar
+    ? "Clique em uma reserva para abrir o dia e editar ou cancelar."
+    : "Reservas de todos os professores nesta semana (somente visualização). Para reservar, use a aba Planner.";
   const turno = CONFIG.turnos.find((t) => t.id === S.semanaTurno) || CONFIG.turnos[0];
   $("#chips-turno").innerHTML = CONFIG.turnos.map((t) =>
     `<button class="chip ${t.id === turno.id ? "ativo" : ""}" data-turno="${t.id}">${esc(t.nome)}</button>`).join("");
@@ -1302,10 +1314,11 @@ function renderSemana() {
       const lista = (grupo[e.id]?.[d] || []).sort((a, b) => a.aula - b.aula);
       html += `<td class="${d === hoje ? "hoje" : ""}">${lista.length ? lista.map((r) => {
         const h = horarioDe(r.turno, r.aula);
-        return `<button class="sem-item" data-espaco="${esc(r.espacoId)}" data-dia="${esc(r.data)}"
+        const tag = podeEditar ? "button" : "div";
+        return `<${tag} class="sem-item${podeEditar ? "" : " so-ver"}" data-espaco="${esc(r.espacoId)}" data-dia="${esc(r.data)}"
           title="${esc(r.aula + "º horário" + (h ? " · " + h.ini + "–" + h.fim : ""))}">
           <b>${r.aula}º</b> ${h ? h.ini : ""} · ${esc(r.professorNome || "")}
-          <small>${esc(r.turma || "sem turma")}${r.obs ? " · " + esc(r.obs) : ""}</small></button>`;
+          <small>${esc(r.turma || "sem turma")}${r.obs ? " · " + esc(r.obs) : ""}</small></${tag}>`;
       }).join("") : `<span class="sem-vazio">—</span>`}</td>`;
     }
     html += `</tr>`;
@@ -1318,7 +1331,7 @@ function renderSemana() {
 // Clique numa reserva: abre o pop-up do dia naquele espaço (para editar ou cancelar)
 $("#sem-tabela").onclick = (e) => {
   const b = e.target.closest(".sem-item");
-  if (!b) return;
+  if (!b || !ehGestor()) return;
   const data = b.dataset.dia;
   if (S.espacos.some((x) => x.id === b.dataset.espaco)) S.espacoSel = b.dataset.espaco;
   const [a, m] = data.split("-").map(Number);
