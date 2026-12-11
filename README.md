@@ -7,7 +7,7 @@ Página única hospedada no GitHub Pages, com login e dados no Firebase.
 | Perfil | O que pode fazer |
 |---|---|
 | **Administrador** | Tudo: cadastra espaços, aprova professores, muda perfis, reserva, edita e cancela qualquer reserva |
-| **Supervisão** | Reserva em qualquer mês, edita e cancela qualquer reserva, vincula professores às turmas |
+| **Direção / Vice-direção / Supervisão** | Reserva em qualquer mês, edita e cancela qualquer reserva, vincula professores às turmas |
 | **Professor(a)** | Reserva só no mês corrente e cancela as próprias reservas |
 
 ## Cadastro e login (versão 1.2)
@@ -17,6 +17,12 @@ Página única hospedada no GitHub Pages, com login e dados no Firebase.
 - O acesso é liberado pelo administrador, ou automaticamente se a opção *Aprovar automaticamente* estiver ligada na aba Lista oficial.
 - Login com **e-mail e senha**. O link *Esqueci minha senha* envia um e-mail para criar uma nova senha.
 - **Contas antigas** (usuário `nome.sobrenome` + MASP) continuam entrando do jeito antigo uma última vez: o sistema pede o e-mail e uma nova senha, confere o MASP na lista (professores) e envia um link de confirmação. Depois disso, o login passa a ser o e-mail.
+
+## Calendário Escolar e novo visual (versão 1.6)
+- Novos perfis **Direção** e **Vice-direção**, com as mesmas permissões da Supervisão no agendamento. O administrador define o perfil na aba **Usuários**.
+- Administrador, Direção, Vice-direção e Supervisão também editam o **Calendário Escolar** (repositório `calendario-escolar`), que usa os mesmos logins.
+- O `firestore.rules` ganhou as coleções `calendarioEventos` e `calendarioConfig`, com leitura aberta e edição só pela gestão. **Publique o arquivo novo no Firebase.**
+- Visual em tons pastel, no mesmo estilo do Calendário.
 
 ## Excluir cadastro (versão 1.5)
 - Na aba **Usuários**, o administrador usa o botão *Excluir*: o perfil é apagado, o MASP fica livre e as reservas de hoje em diante são canceladas (com as vagas e travas). As reservas passadas ficam no histórico.

@@ -2,27 +2,41 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.5
+  Projeto: Agendamento de Espaços · Versão 1.6
 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agendamento de Espaços</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --verde: #1e9e5a; --verde-claro: #e7f6ee; --verde-borda: #b5e3c8;
-    --vermelho: #d14343; --vermelho-claro: #fdecec; --vermelho-borda: #f3c0c0;
-    --azul: #1f5fbf; --azul-escuro: #17498f; --azul-claro: #eaf1fc;
-    --texto: #1f2937; --cinza: #6b7280; --cinza-claro: #f3f4f6; --borda: #e5e7eb;
-    --fundo: #f4f6fa; --branco: #fff; --raio: 12px;
-    --sombra: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+    --verde: #3f8f62; --verde-claro: #e8f5ec; --verde-borda: #bfe3cb;
+    --vermelho: #c2556b; --vermelho-claro: #fde3e6; --vermelho-borda: #f6bcc6;
+    --azul: #7b5236; --azul-escuro: #5e3d27; --azul-claro: #f5eadf;
+    --texto: #4a3324; --cinza: #8b7464; --cinza-claro: #f7efe7; --borda: #efe2d4;
+    --fundo: #fdf8f3; --branco: #fff; --raio: 16px;
+    --sombra: 0 1px 2px rgba(91,58,34,.05), 0 8px 24px rgba(91,58,34,.07);
+    --pontos-1: #f7c6d4; --pontos-2: #bcd7f5; --pontos-3: #f8e3a3; --pontos-4: #d7c4f2;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fundo); color: var(--texto); font-size: 15px; line-height: 1.45; }
+  body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fundo); color: var(--texto); font-size: 15px; line-height: 1.45; }
   button, input, select { font: inherit; }
   .oculto { display: none !important; }
+  /* bordas pontilhadas em tons pastel (mesmo estilo do Calendário Escolar) */
+  body::before, body::after { content: ""; position: fixed; top: 0; bottom: 0; width: 14px; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, var(--pontos-1) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-2) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-3) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-4) 2.2px, transparent 2.6px);
+    background-size: 14px 56px; background-position: 7px 0, 7px 14px, 7px 28px, 7px 42px; background-repeat: repeat-y; }
+  body::before { left: 4px; } body::after { right: 4px; }
+  @media (max-width: 760px) { body::before, body::after { display: none; } }
+  @media print { body::before, body::after { display: none; } }
 
   /* ---------- Botões e campos ---------- */
   .btn { border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; background: var(--azul); color: #fff; transition: background .15s, opacity .15s; }
@@ -30,24 +44,24 @@
   .btn:disabled { opacity: .55; cursor: default; }
   .btn.sec { background: var(--branco); color: var(--texto); border-color: var(--borda); }
   .btn.sec:hover { background: var(--cinza-claro); }
-  .btn.verde { background: var(--verde); } .btn.verde:hover { background: #17834a; }
-  .btn.vermelho { background: var(--vermelho); } .btn.vermelho:hover { background: #b33636; }
+  .btn.verde { background: var(--verde); } .btn.verde:hover { background: #33754f; }
+  .btn.vermelho { background: var(--vermelho); } .btn.vermelho:hover { background: #a3445a; }
   .btn.peq { padding: 5px 11px; font-size: 13px; }
   .btn.link { background: none; color: var(--azul); padding: 4px 6px; }
   .btn.link:hover { text-decoration: underline; background: none; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
-  input[type=text], input[type=password], input[type=email], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #5a4132; }
+  input[type=text], input[type=password], input[type=email], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2cfbc; border-radius: 8px; background: #fff; font: inherit; }
   textarea { min-height: 140px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid #bcd3f5; border-color: var(--azul); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #e9c9a8; border-color: var(--azul); }
   .chave-liga { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; margin: 0; cursor: pointer; }
   .chave-liga input { width: 18px; height: 18px; }
   .pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
-  .pill.sim { background: var(--verde-claro); color: #166534; }
+  .pill.sim { background: var(--verde-claro); color: #2d6a43; }
   .pill.nao { background: var(--cinza-claro); color: var(--cinza); }
   .dica { font-size: 12px; color: var(--cinza); margin-top: 4px; }
   .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-  .msg.erro { background: var(--vermelho-claro); color: #9b2c2c; }
-  .msg.ok { background: var(--verde-claro); color: #166534; }
+  .msg.erro { background: var(--vermelho-claro); color: #a3364a; }
+  .msg.ok { background: var(--verde-claro); color: #2d6a43; }
 
   /* ---------- Login ---------- */
   .tela-centro { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -84,8 +98,10 @@
   .quem { text-align: right; font-size: 13px; line-height: 1.25; }
   .quem b { display: block; font-size: 14px; }
   .selo { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--azul-claro); color: var(--azul); }
-  .selo.admin { background: #fef3c7; color: #92400e; }
-  .selo.supervisor { background: #ede9fe; color: #5b21b6; }
+  .selo.admin { background: #fff2cc; color: #87620d; }
+  .selo.supervisor { background: #efe6fb; color: #6a3fa0; }
+  .selo.direcao { background: #fde3e6; color: #a3364a; }
+  .selo.vice { background: #e2eefc; color: #2b5797; }
   nav.abas { max-width: 1100px; margin: 0 auto; padding: 0 18px; display: flex; gap: 4px; overflow-x: auto; }
   nav.abas button { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--cinza); border-bottom: 3px solid transparent; white-space: nowrap; }
   nav.abas button.ativa { color: var(--azul); border-bottom-color: var(--azul); }
@@ -96,8 +112,8 @@
 
   /* ---------- Planner ---------- */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .chip { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; color: #374151; }
-  .chip:hover { border-color: #9db8e3; }
+  .chip { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 14px; color: #5a4132; }
+  .chip:hover { border-color: #d9b896; }
   .chip.ativo { background: var(--azul); color: #fff; border-color: var(--azul); }
   .mes-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
   .mes-cab h2 { margin: 0; font-size: 20px; text-transform: capitalize; }
@@ -106,12 +122,12 @@
   .semana, .grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .semana div { text-align: center; font-size: 12px; font-weight: 700; color: var(--cinza); text-transform: uppercase; padding: 4px 0; }
   .dia { min-height: 86px; background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 7px 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-  .dia:hover { border-color: var(--azul); box-shadow: 0 2px 8px rgba(31,95,191,.12); }
+  .dia:hover { border-color: var(--azul); box-shadow: 0 2px 8px rgba(123,82,54,.12); }
   .dia .num { font-weight: 700; font-size: 15px; }
   .dia.hoje { border: 2px solid var(--azul); }
   .dia.hoje .num { color: var(--azul); }
   .dia.vazio { visibility: hidden; }
-  .dia.fechado { background: var(--cinza-claro); cursor: default; color: #9ca3af; }
+  .dia.fechado { background: var(--cinza-claro); cursor: default; color: #b6a495; }
   .dia.fechado:hover { border-color: var(--borda); box-shadow: none; }
   .dia.passado { opacity: .6; }
   .barra { height: 7px; border-radius: 99px; background: var(--verde); overflow: hidden; display: flex; }
@@ -124,12 +140,12 @@
   .vazio-info { text-align: center; color: var(--cinza); padding: 30px 10px; }
 
   /* ---------- Modal do dia ---------- */
-  .modal { position: fixed; inset: 0; background: rgba(17,24,39,.45); display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; z-index: 50; overflow-y: auto; }
+  .modal { position: fixed; inset: 0; background: rgba(60,40,25,.38); display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; z-index: 50; overflow-y: auto; }
   .modal-caixa { background: #fff; border-radius: 16px; width: 100%; max-width: 640px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
   .modal-cab { padding: 18px 20px 12px; border-bottom: 1px solid var(--borda); position: sticky; top: 0; background: #fff; border-radius: 16px 16px 0 0; z-index: 2; }
   .modal-cab .linha { display: flex; align-items: center; gap: 10px; }
   .modal-cab h2 { margin: 0; font-size: 18px; flex: 1; }
-  .fechar { border: 0; background: var(--cinza-claro); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 18px; color: #374151; }
+  .fechar { border: 0; background: var(--cinza-claro); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 18px; color: #5a4132; }
   .modal-cab select { margin-top: 10px; }
   .modal-corpo { padding: 8px 20px 20px; }
   .turno h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--cinza); margin: 18px 0 8px; }
@@ -140,7 +156,7 @@
   .slot.conflito .hora { color: #8a5a00; } .slot.conflito .estado { color: #b26b00; }
   .slot.recreio { background: var(--cinza-claro); border-color: var(--borda); color: var(--cinza); font-size: 13px; padding: 6px 12px; }
   .slot .hora { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 100px; }
-  .slot.livre .hora { color: #166534; } .slot.ocupado .hora { color: #9b2c2c; }
+  .slot.livre .hora { color: #2d6a43; } .slot.ocupado .hora { color: #a3364a; }
   .slot .info { flex: 1; min-width: 160px; font-size: 14px; }
   .slot .info small { display: block; color: var(--cinza); font-size: 12.5px; }
   .slot .estado { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
@@ -154,7 +170,7 @@
   .item:last-child { border-bottom: 0; }
   .item .info { flex: 1; min-width: 200px; }
   .item .info small { display: block; color: var(--cinza); }
-  .item.inativo .info { color: #9ca3af; }
+  .item.inativo .info { color: #b6a495; }
   .form-linha { display: flex; gap: 8px; flex-wrap: wrap; }
   .form-linha input { flex: 1; min-width: 200px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -164,7 +180,7 @@
   .tabela-wrap { overflow-x: auto; }
 
   /* ---------- Aviso flutuante ---------- */
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 90vw; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #5e3d27; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 90vw; }
   #toast.erro { background: var(--vermelho); }
   #toast.ok { background: var(--verde); }
   .carregando { text-align: center; padding: 60px; color: var(--cinza); }
@@ -173,14 +189,14 @@
   body { min-height: 100vh; display: flex; flex-direction: column; }
   #tela-principal { flex: 1; }
   .tela-centro { min-height: auto; flex: 1; }
-  .rodape { background: #fff; border-top: 1px solid #e2e8f0; margin-top: 32px; padding: 20px 0; }
+  .rodape { background: #fff; border-top: 1px solid #efe2d4; margin-top: 32px; padding: 20px 0; }
   .rodape-in { max-width: 1100px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; font-size: 12px; color: #64748b; }
-  .rodape-nome { font-weight: 600; color: #0B2A5B; letter-spacing: .05em; }
-  .rodape-versao { margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #1D4ED8;
-    background: #eaf1fc; border-radius: 99px; padding: 2px 8px; vertical-align: 1px; }
+    gap: 8px; font-size: 12px; color: #8b7464; }
+  .rodape-nome { font-weight: 600; color: #5e3d27; letter-spacing: .05em; }
+  .rodape-versao { margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #7b5236;
+    background: #f5eadf; border-radius: 99px; padding: 2px 8px; vertical-align: 1px; }
   .rodape-assinatura { display: flex; align-items: center; gap: 8px; }
-  .rodape-assinatura b { font-weight: 600; color: #0B2A5B; }
+  .rodape-assinatura b { font-weight: 600; color: #5e3d27; }
   .rodape-assinatura .ponto { opacity: .6; }
   .rodape-icone { width: 18px; height: 18px; flex-shrink: 0; }
   @media (max-width: 640px) { .rodape-in { flex-direction: column; text-align: center; } }
@@ -197,8 +213,8 @@
   .prof .qtd.zero { background: var(--vermelho-claro); color: var(--vermelho); }
   .prof-corpo { padding: 0 14px 14px 30px; }
   .prof-corpo h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--cinza); margin: 10px 0 6px; }
-  .tchip { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: #374151; margin: 0 6px 6px 0; }
-  .tchip:hover { border-color: #9db8e3; }
+  .tchip { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: #5a4132; margin: 0 6px 6px 0; }
+  .tchip:hover { border-color: #d9b896; }
   .tchip.on { background: var(--azul); border-color: var(--azul); color: #fff; }
   .tchip.on::before { content: "✓ "; }
   .tchip:disabled { opacity: .5; cursor: default; }
@@ -211,18 +227,18 @@
   .sem-tabela { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
   .sem-tabela th, .sem-tabela td { border-bottom: 1px solid var(--borda); border-right: 1px solid var(--borda); padding: 8px; vertical-align: top; text-align: left; }
   .sem-tabela tr > :first-child { border-left: 1px solid var(--borda); }
-  .sem-tabela thead th { background: var(--cinza-claro); border-top: 1px solid var(--borda); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #374151; }
+  .sem-tabela thead th { background: var(--cinza-claro); border-top: 1px solid var(--borda); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #5a4132; }
   .sem-tabela thead th small { display: block; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--cinza); font-size: 12px; }
   .sem-tabela thead th.hoje { background: var(--azul-claro); color: var(--azul); }
   .sem-tabela thead th:first-child { border-radius: 10px 0 0 0; } .sem-tabela thead th:last-child { border-radius: 0 10px 0 0; }
-  .sem-tabela th.esp { width: 170px; background: #fafbfc; font-weight: 700; font-size: 13.5px; position: sticky; left: 0; z-index: 1; }
-  .sem-tabela td.hoje { background: #f8fbff; }
+  .sem-tabela th.esp { width: 170px; background: #fbf6f0; font-weight: 700; font-size: 13.5px; position: sticky; left: 0; z-index: 1; }
+  .sem-tabela td.hoje { background: #fdf6ee; }
   .sem-tabela tbody th.esp { text-transform: none; letter-spacing: 0; color: var(--texto); }
   .sem-item { display: block; width: 100%; text-align: left; border: 1px solid var(--vermelho-borda); background: var(--vermelho-claro); border-radius: 8px; padding: 5px 7px; margin-bottom: 5px; cursor: pointer; font: inherit; color: var(--texto); }
   .sem-item:hover { border-color: var(--vermelho); }
-  .sem-item b { color: #9b2c2c; font-variant-numeric: tabular-nums; }
+  .sem-item b { color: #a3364a; font-variant-numeric: tabular-nums; }
   .sem-item small { display: block; color: var(--cinza); font-size: 12px; }
-  .sem-vazio { color: #c0c5cc; }
+  .sem-vazio { color: #d6c6b6; }
   .sem-total { font-size: 13px; color: var(--cinza); margin: 10px 0 0; }
   @media print {
     @page { size: A4 landscape; margin: 10mm; }
@@ -257,14 +273,14 @@
     <svg class="marca" viewBox="0 0 64 64" role="img" aria-label="Agendamento de Espaços">
       <defs>
         <linearGradient id="grad-marca" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+          <stop offset="0" stop-color="#d9a882"/><stop offset="1" stop-color="#7b5236"/>
         </linearGradient>
       </defs>
       <g class="flutua">
         <rect x="6" y="11" width="50" height="47" rx="13" fill="url(#grad-marca)"/>
-        <path d="M6 24 V24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#0B2A5B"/>
-        <rect x="17" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
-        <rect x="39" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <path d="M6 24 V24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#5e3d27"/>
+        <rect x="17" y="5" width="6" height="13" rx="3" fill="#f2b8c6"/>
+        <rect x="39" y="5" width="6" height="13" rx="3" fill="#f2b8c6"/>
         <g fill="#fff">
           <rect class="cel" x="14" y="30" width="8" height="7" rx="2" opacity=".35"/>
           <rect class="cel" x="27" y="30" width="8" height="7" rx="2" opacity=".35"/>
@@ -273,9 +289,9 @@
           <rect class="cel" x="27" y="42" width="8" height="7" rx="2" opacity=".35"/>
         </g>
         <circle cx="44" cy="45.5" r="8.5" fill="#fff"/>
-        <path class="check" d="M39.5 45.8 l3.2 3.2 l6 -6.4" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="check" d="M39.5 45.8 l3.2 3.2 l6 -6.4" fill="none" stroke="#7b5236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
-      <path class="brilho" d="M54 4 l1.6 5 l5 1.6 l-5 1.6 l-1.6 5 l-1.6 -5 l-5 -1.6 l5 -1.6 Z" fill="#60A5FA"/>
+      <path class="brilho" d="M54 4 l1.6 5 l5 1.6 l-5 1.6 l-1.6 5 l-1.6 -5 l-5 -1.6 l5 -1.6 Z" fill="#f2b8c6"/>
     </svg>
     <h1 class="nome-escola">Agendamento de Espaços</h1>
     <p class="sub">Reserva de espaços multimídia da escola</p>
@@ -324,14 +340,14 @@
     <svg class="marca centro" viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="grad-espera" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+          <stop offset="0" stop-color="#d9a882"/><stop offset="1" stop-color="#7b5236"/>
         </linearGradient>
       </defs>
       <g class="flutua">
         <circle cx="32" cy="34" r="25" fill="url(#grad-espera)"/>
         <circle cx="32" cy="34" r="18" fill="none" stroke="#fff" stroke-width="3" opacity=".3"/>
         <path d="M32 21 V34 L41 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="27" y="3" width="10" height="6" rx="3" fill="#0B2A5B"/>
+        <rect x="27" y="3" width="10" height="6" rx="3" fill="#5e3d27"/>
       </g>
     </svg>
     <h1>Acesso ainda não liberado</h1>
@@ -346,14 +362,14 @@
     <svg class="marca centro" viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="grad-email" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+          <stop offset="0" stop-color="#d9a882"/><stop offset="1" stop-color="#7b5236"/>
         </linearGradient>
       </defs>
       <g class="flutua">
         <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#grad-email)"/>
         <path d="M10 20 L32 36 L54 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="50" cy="48" r="10" fill="#fff"/>
-        <path class="check" d="M45.5 48.3 l3.2 3.2 l6 -6.4" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="check" d="M45.5 48.3 l3.2 3.2 l6 -6.4" fill="none" stroke="#7b5236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </svg>
     <h1>Confirme seu e-mail</h1>
@@ -402,15 +418,15 @@
       <svg class="marca-mini" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
           <linearGradient id="grad-mini" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+            <stop offset="0" stop-color="#d9a882"/><stop offset="1" stop-color="#7b5236"/>
           </linearGradient>
         </defs>
         <rect x="6" y="11" width="50" height="47" rx="13" fill="url(#grad-mini)"/>
-        <path d="M6 24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#0B2A5B"/>
-        <rect x="17" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
-        <rect x="39" y="5" width="6" height="13" rx="3" fill="#60A5FA"/>
+        <path d="M6 24 a13 13 0 0 1 13 -13 H43 a13 13 0 0 1 13 13 Z" fill="#5e3d27"/>
+        <rect x="17" y="5" width="6" height="13" rx="3" fill="#f2b8c6"/>
+        <rect x="39" y="5" width="6" height="13" rx="3" fill="#f2b8c6"/>
         <circle cx="31" cy="41" r="10" fill="#fff"/>
-        <path d="M26 41.3 l3.6 3.6 l6.8 -7.2" fill="none" stroke="#1D4ED8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M26 41.3 l3.6 3.6 l6.8 -7.2" fill="none" stroke="#7b5236" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <h1 class="nome-escola">Agendamento de Espaços</h1>
       <div class="quem"><b id="quem-nome"></b><span id="quem-perfil" class="selo"></span></div>
@@ -630,7 +646,7 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.5",
+  versao: "1.6",
   nomeEscola: "Agendamento de Espaços",
   // Domínio interno das contas antigas (login "nome.sobrenome" + MASP).
   // Contas novas usam e-mail real. Não mude enquanto houver contas antigas.
@@ -672,7 +688,7 @@ const mesAtualStr = () => hojeStr().slice(0, 7);
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const DIAS_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const PERFIS = { admin: "Administrador", supervisor: "Supervisão", professor: "Professor(a)" };
+const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", professor: "Professor(a)" };
 const SITUACOES = { aprovado: "Aprovado", pendente: "Pendente", recusado: "Recusado", bloqueado: "Bloqueado" };
 
 $$(".nome-escola").forEach((el) => (el.textContent = CONFIG.nomeEscola));
@@ -733,7 +749,8 @@ const S = {
   unsubs: {}
 };
 const ehAdmin = () => S.perfil?.role === "admin";
-const ehGestor = () => ["admin", "supervisor"].includes(S.perfil?.role);
+// Gestão: administrador, direção, vice-direção e supervisão (igual à função gestor() do firestore.rules)
+const ehGestor = () => ["admin", "direcao", "vice", "supervisor"].includes(S.perfil?.role);
 const espacosVisiveis = () => (ehAdmin() ? S.espacos : S.espacos.filter((e) => e.ativo !== false));
 
 /* =====================================================================
