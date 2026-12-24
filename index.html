@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Agendamento de Espaços · Versão 1.8
+  Projeto: Agendamento de Espaços · Versão 1.8.1
 -->
 <html lang="pt-BR">
 <head>
@@ -102,6 +102,7 @@
   .selo.admin { background: #fff2cc; color: #87620d; }
   .selo.supervisor { background: #efe6fb; color: #6a3fa0; }
   .selo.direcao { background: #fde3e6; color: #a3364a; }
+  .selo.secretaria, .selo.dp { background: #e8f5ec; color: #2d6a43; }
   .selo.vice { background: #e2eefc; color: #2b5797; }
   nav.abas { max-width: 1100px; margin: 0 auto; padding: 0 18px; display: flex; gap: 4px; overflow-x: auto; }
   nav.abas button { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--cinza); border-bottom: 3px solid transparent; white-space: nowrap; }
@@ -651,7 +652,7 @@ const firebaseConfig = {
 
 const CONFIG = {
   // Versão da plataforma, mostrada no rodapé. A cada atualização, mude aqui e no comentário do topo do arquivo.
-  versao: "1.8",
+  versao: "1.8.1",
   // Botão "Calendário Escolar" no topo e na tela de entrada
   linkCalendario: "https://luanadias-dev.github.io/calendarioanual/",
   nomeEscola: "Agendamento de Espaços",
@@ -695,7 +696,9 @@ const mesAtualStr = () => hojeStr().slice(0, 7);
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const DIAS_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", professor: "Professor(a)" };
+const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", secretaria: "Secretaria", dp: "Departamento Pessoal", professor: "Professor(a)" };
+// Usam a mesma conta no Painel Gerencial, mas não usam o Agendamento
+const SEM_AGENDAMENTO = ["secretaria", "dp"];
 const SITUACOES = { aprovado: "Aprovado", pendente: "Pendente", recusado: "Recusado", bloqueado: "Bloqueado" };
 
 $$(".nome-escola").forEach((el) => (el.textContent = CONFIG.nomeEscola));
@@ -833,6 +836,7 @@ async function iniciarSessao(u) {
   if (!u.emailVerified) { abrirVerificacao(); return; }
   if (st === "pendente") { mostrarPendente("Seu e-mail foi confirmado e o cadastro está aguardando a aprovação do administrador. Tente entrar novamente mais tarde."); return; }
   if (st !== "aprovado") { mostrarPendente("Seu acesso não está liberado. Procure o administrador da escola."); return; }
+  if (SEM_AGENDAMENTO.includes(S.perfil.role)) { mostrarPendente("O seu perfil não usa o Agendamento de Espaços. Acesse o Painel Gerencial em https://luanadias-dev.github.io/painel-gerencial/"); return; }
   abrirPrincipal();
 }
 function mostrarPendente(texto) {
